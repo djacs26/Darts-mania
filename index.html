@@ -1435,7 +1435,7 @@ function addPartyScore(){
  const darts=['pd1','pd2','pd3'].map(id=>parseDart($(id).value.trim()));
  if(darts.some(d=>!d||!d.thrown))return toast('Saisis les trois fléchettes avant de valider le défi.');
  partySubmissionLock=true;
- let announcement='';
+ let announcement='',scoreSpeech='';
  try{
   const total=darts.reduce((sum,d)=>sum+d.value,0);
   const result=evaluatePartyChallenge(darts,total);
@@ -1457,6 +1457,7 @@ function addPartyScore(){
   const challengeComment=result.message|| (result.success?'Défi réussi !':'Défi raté.');
   const cleanChallengeComment=challengeComment.replace(/défi raté[.!]?/ig,'').replace(/\s+/g,' ').trim();
   const scoreText=total+' points.';
+  scoreSpeech=scoreText;
   clearTimeout(autoPartyTimer);
   ['pd1','pd2','pd3'].forEach(id=>$(id).value='');
   choosePartyMultiplier('S');
@@ -1508,7 +1509,7 @@ function addPartyScore(){
  }
  // La voix est isolée du traitement du score : une erreur audio ne peut plus annuler la validation.
  const announcementMode=(data.settings&&data.settings.partyAnnouncementMode)||'both';
- const spokenAnnouncement=announcementMode==='off'?'':announcementMode==='score'?total+' points.':announcement;
+ const spokenAnnouncement=announcementMode==='off'?'':announcementMode==='score'?scoreSpeech:announcement;
  if(spokenAnnouncement){
   const speechDelay=partyWheelSpinning?4400:0;
   setTimeout(()=>{try{speakPartyAnnouncement(spokenAnnouncement);}catch(voiceError){console.warn('Annonce vocale Mode Soirée :',voiceError);}},speechDelay);
