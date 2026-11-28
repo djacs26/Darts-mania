@@ -221,6 +221,74 @@ html,body{overscroll-behavior-y:contain;}
  .party-screen .party-current .party-challenge{font-size:10px}
 }
 
+
+/* STYLE C — PUB / BAR : reproduction de la maquette validée */
+.party-screen{background:transparent;color:#f8ead0}
+.party-screen .party-banner{background:linear-gradient(180deg,#68401f,#24150d 75%);border:3px solid #b8874d;border-radius:8px;box-shadow:inset 0 0 0 2px #4b2a13,0 5px 15px #0009;padding:9px;margin-bottom:10px}
+.party-screen .party-brand{font-family:Georgia,serif;font-style:normal;letter-spacing:1.5px;color:#ffe0a1;text-shadow:0 2px 3px #000}
+.party-screen .party-heading{font-family:Georgia,serif;font-style:normal;color:#ffe0a1;text-shadow:0 2px 4px #000;margin:0}
+.party-screen .party-subtitle{color:#e4c59c}
+.party-screen .party-neon-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"wheel board" "challenge play" "players players";gap:9px;align-items:stretch}
+.party-screen .party-wheel{grid-area:wheel}
+.party-screen .party-leaderboard{grid-area:board}
+.party-screen .party-current{grid-area:challenge}
+.party-screen .party-play{grid-area:play;min-width:0}
+.party-screen .party-players{grid-area:players}
+.party-screen .party-neon-grid>.panel{min-width:0;padding:10px;background:linear-gradient(145deg,#382313,#17100b 78%);border:2px solid #9b6938;border-radius:8px;box-shadow:inset 0 0 0 2px #56371e,0 4px 12px #0009}
+.party-screen .party-title{font-family:Georgia,serif;color:#ffdc9b;text-shadow:0 2px 3px #000;font-size:clamp(11px,2.5vw,15px);letter-spacing:.5px;text-align:center}
+.party-screen .party-wheel{background:linear-gradient(145deg,#382313,#17100b)!important;text-align:center}
+.party-screen .party-wheel-wrap{width:min(100%,min(34vw,250px));height:auto;aspect-ratio:1;margin:7px auto 9px}
+.party-screen .party-wheel-real{width:100%;height:100%;min-width:0;min-height:0;max-width:none;max-height:none;border:5px solid #c18b4d;box-shadow:0 0 0 3px #3d2514,0 4px 13px #000}
+.party-screen .party-wheel-real:before{border-color:#a51e25!important}
+.party-screen .party-wheel-center{background:#9c2022;border-color:#e8c58e}
+.party-screen .party-spin,.party-screen .party-play #partyValidateButton{background:linear-gradient(#e6a64f,#9a541d);color:#211307;border:1px solid #f4c77d;box-shadow:0 3px 0 #5c3216;font-weight:1000}
+.party-screen .party-spin{width:100%;min-height:39px;font-size:12px}
+.party-screen .party-leaderboard{background:linear-gradient(145deg,#382313,#17100b)!important}
+.party-screen .party-leaderboard #partyScoreBoard{display:grid;grid-template-columns:1fr;gap:5px;margin:0}
+.party-screen .party-leaderboard #partyScoreBoard .historyitem{background:linear-gradient(90deg,#24170e,#100d09);border:1px solid #80572e;color:#f8ead0;border-radius:5px;padding:9px 7px;font-size:clamp(10px,2.5vw,14px)}
+.party-screen .party-leaderboard #partyScoreBoard .historyitem b{color:#ffd36e}
+.party-screen .party-current .party-challenge{min-height:100px;background:linear-gradient(145deg,#17120d,#33200f);border:2px solid #b47a3b;color:#ffe0a1;box-shadow:inset 0 0 12px #000;font-family:Georgia,serif}
+.party-screen .party-play .dartgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.party-screen .party-play .dartgrid button{background:linear-gradient(#51351f,#24170e);border:1px solid #9a6938;color:#ffe8c6;min-height:34px}
+.party-screen .party-play .multiplier-row button{background:#2b1b10;border:1px solid #9a6938;color:#ffe8c6}
+.party-screen .party-play .multiplier-row button.active{background:#d49a4e;color:#211307;border-color:#f5d09a}
+.party-screen .party-play .field,.party-screen .party-players .field{background:#130e09;border-color:#80572e;color:#fff0d7}
+.party-screen .party-play .party-active-player,.party-screen .party-play .party-auto-note,.party-screen .party-next,.party-screen .party-current{color:#f4dfbd}
+.party-screen .party-play #partyValidateButton{width:100%;min-height:44px}
+.party-screen .party-score-under-wheel{display:none!important}
+.party-screen .party-players .party-menu{background:#21160e;border:1px solid #80572e;border-radius:7px;padding:9px}
+.party-screen .party-players .party-player-hint{color:#d6b88f}
+@media(max-width:700px){
+ .party-screen .party-banner{padding:7px;margin-bottom:7px}
+ .party-screen .party-brand{font-size:19px}
+ .party-screen .party-heading{font-size:25px}
+ .party-screen .party-subtitle{font-size:10px}
+ .party-screen .party-neon-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"wheel board" "challenge play" "players players";gap:6px}
+ .party-screen .party-neon-grid>.panel{padding:7px;border-radius:7px}
+ .party-screen .party-wheel-wrap{width:min(100%, min(39vw,170px));margin:5px auto 7px}
+ .party-screen .party-title{font-size:10px;margin-bottom:6px}
+ .party-screen .party-spin{min-height:34px;font-size:10px;padding:5px 2px}
+ .party-screen .party-leaderboard #partyScoreBoard .historyitem{padding:7px 5px;font-size:10px}
+ .party-screen .party-current .party-challenge{min-height:78px;font-size:13px;padding:7px}
+ .party-screen .party-play .dartgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:5px 0}
+ .party-screen .party-play .dartgrid button{min-height:30px;font-size:10px;padding:4px 1px}
+ .party-screen .party-play .multiplier-row{gap:3px;margin:5px 0}
+ .party-screen .party-play .multiplier-row button{font-size:9px;padding:6px 1px}
+ .party-screen .party-play .entry input{font-size:10px;padding:6px 2px;min-height:30px}
+ .party-screen .party-play .party-active-player{font-size:10px;flex-wrap:wrap}
+ .party-screen .party-play .party-player-select{max-width:82px;font-size:10px}
+ .party-screen .party-play .party-auto-note{font-size:9px;line-height:1.25}
+ .party-screen .party-play #partyValidateButton{min-height:38px;font-size:11px}
+ .party-screen .party-play .row:has(>#partyValidateButton){position:static;margin:5px 0 0;padding:0;background:none;border:0;box-shadow:none}
+ .party-screen .party-players .party-menu{margin-top:3px}
+}
+@media(max-width:390px){
+ .party-screen .party-neon-grid{gap:4px}
+ .party-screen .party-wheel-wrap{width:min(100%,36vw)}
+ .party-screen .party-leaderboard #partyScoreBoard .historyitem{font-size:9px;padding:6px 4px}
+ .party-screen .party-current .party-challenge{font-size:11px;min-height:70px}
+}
+
 </style></head>
 <body><main class="app">
 <header class="top"><div><div class="brand">DARTS <span>MANIA</span></div><div class="tag">ÇA VA PIQUER !</div></div><div class="avatar" aria-label="Mascotte">🤡</div></header>
@@ -297,13 +365,13 @@ html,body{overscroll-behavior-y:contain;}
    <div class="party-player-hint">Inscris ici les joueurs de cette partie. Cela ne modifie pas tes profils habituels.</div>
   </div>
   <div class="panel party-wheel">
-   <div class="party-title">🎡 LA ROUE DES DÉFIS</div>
+   <div class="party-title">🎯 LA CIBLE</div>
    <div class="party-wheel-wrap"><div class="party-wheel-pointer" aria-hidden="true"></div><div class="party-wheel-art party-wheel-real" id="partyWheel" aria-label="Cible de fléchettes : secteurs 1 à 20, bull 25 et bullseye 50"><div class="party-target-labels" id="partyTargetLabels"></div><div class="party-target-rings" aria-hidden="true"></div><div class="party-wheel-center">🎯</div></div></div>
-   <button class="btn gold party-spin" onclick="spinChallenge()">🎡 LANCER LA ROUE</button>
-   <div class="party-score-under-wheel">
-    <div class="party-title party-score-title">📊 TABLEAU DES SCORES</div>
-    <div id="partyScoreBoard" class="history section">Aucun score enregistré pour le moment.</div>
-   </div>
+   <button class="btn gold party-spin" onclick="spinChallenge()">LANCER LA ROUE</button>
+  </div>
+  <div class="panel party-leaderboard">
+   <div class="party-title party-score-title">🏆 CLASSEMENT</div>
+   <div id="partyScoreBoard" class="history section">Aucun score enregistré pour le moment.</div>
   </div>
   <div class="panel party-current">
    <div class="party-title">🏆 DÉFI EN COURS</div>
