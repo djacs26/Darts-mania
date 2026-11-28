@@ -870,6 +870,7 @@ function addPartyScore(){
  const darts=['pd1','pd2','pd3'].map(id=>parseDart($(id).value.trim()));
  if(darts.some(d=>!d||!d.thrown))return toast('Saisis les trois fléchettes avant de valider le défi.');
  partySubmissionLock=true;
+ let announcement='';
  try{
   const total=darts.reduce((sum,d)=>sum+d.value,0);
   const result=evaluatePartyChallenge(darts,total);
@@ -882,27 +883,23 @@ function addPartyScore(){
   const comment=result.success
    ?pickFresh(['Bien joué !','Belle précision !','Propre, celle-là !','Ça, c’est fait !','Joli coup !'])
    :pickFresh(['Dommage, on fera mieux !','Pas cette fois, on remet ça.','La cible a résisté !','Raté, mais on ne lâche rien !']);
+  const challengeComment=result.message||(result.success?'Défi réussi !':'Défi raté.');
   const scoreText=name+' : '+total+' points. '+(result.success?'Défi réussi, un point.':'Défi raté, zéro point.');
-  const challengeComment=result.message||(result.success?'Défi réussi.':'Défi raté.');
   clearTimeout(autoPartyTimer);
   ['pd1','pd2','pd3'].forEach(id=>$(id).value='');
   choosePartyMultiplier('S');
   $('partyCurrentScore').textContent='0 / 3 fléchettes saisies';
   const validateButton=$('partyValidateButton');
   if(validateButton)validateButton.disabled=true;
-  persist();
-  renderPartyScores();
   if(winnerName){
    activePartyChallenge=null;
    partyChallengeCompleted=[];
    partyChallengeDeck=[];
-   $('partyScoreNotice').textContent=scoreText+' '+comment+' '+winnerName+' remporte la partie !';
+   announcement=scoreText+' '+challengeComment+' '+comment+' '+winnerName+' remporte la partie !';
+   $('partyScoreNotice').textContent=announcement;
    $('partyScoreNotice').classList.remove('hidden');
-   speak(scoreText+' '+challengeComment+' '+comment+' '+winnerName+' remporte la partie !',scoreText+' '+challengeComment+' '+comment+' '+winnerName+' remporte la partie !');
-   return;
-  }
-  if(roundFinished){
-   // Tous les joueurs ont joué : on ferme ce défi et on en tire un nouveau.
+   renderPartyScores();
+  }else if(roundFinished){
    activePartyChallenge=null;
    partyChallengeCompleted=[];
    const firstPlayer=participants[0];
@@ -910,31 +907,37 @@ function addPartyScore(){
    updatePartyTurnLabels();
    spinChallenge(true);
    if(activePartyChallenge){
-    const announcement=scoreText+' '+challengeComment+' '+comment+' Tout le monde a joué. Nouveau défi : '+activePartyChallenge.label+' '+firstPlayer+', tu commences !';
-    $('partyScoreNotice').textContent=announcement;
-    $('partyScoreNotice').classList.remove('hidden');
-    speak(announcement,announcement);
+    announcement=scoreText+' '+challengeComment+' '+comment+' Tout le monde a joué. Nouveau défi : '+activePartyChallenge.label+' '+firstPlayer+', tu commences !';
    }else{
-    const announcement=scoreText+' '+challengeComment+' '+comment+' La partie est terminée.';
-    $('partyScoreNotice').textContent=announcement;
-    $('partyScoreNotice').classList.remove('hidden');
-    speak(announcement,announcement);
+    announcement=scoreText+' '+challengeComment+' '+comment+' La partie est terminée.';
    }
+   $('partyScoreNotice').textContent=announcement;
+   $('partyScoreNotice').classList.remove('hidden');
   }else{
    const nextPlayer=participants.find(n=>!partyChallengeCompleted.includes(n));
    $('partyPlayer').value=nextPlayer;
    updatePartyTurnLabels();
-   const announcement=scoreText+' '+challengeComment+' '+comment+' À toi, '+nextPlayer+', tu commences !';
+   announcement=scoreText+' '+challengeComment+' '+comment+' À toi, '+nextPlayer+', tu commences !';
    $('partyScoreNotice').textContent=announcement;
    $('partyScoreNotice').classList.remove('hidden');
-   speak(announcement,announcement);
   }
+  // Sauvegarde locale du Mode Soirée uniquement : ne relance pas renderAll()
+  // et ne touche donc pas aux autres modes pendant le changement de joueur.
+  try{localStorage.setItem('dartsManiaV2',JSON.stringify(data));}
+  catch(storageError){console.warn('Sauvegarde Mode Soirée impossible :',storageError);}
+  renderPartyScores();
+  updatePartyCurrent();
  }catch(error){
   console.error('Erreur Mode Soirée :',error);
-  toast('Une erreur est survenue pendant la validation. Réessaie.');
+  toast('Erreur Mode Soirée : '+(error&&error.message?error.message:'validation impossible'));
  }finally{
   partySubmissionLock=false;
   updatePartyCurrent();
+ }
+ // La voix est isolée du traitement du score : une erreur audio ne peut plus annuler la validation.
+ if(announcement){
+  try{speak(announcement,announcement);}
+  catch(voiceError){console.warn('Annonce vocale Mode Soirée :',voiceError);}
  }
 }
 function resetPartyScores(){if(!confirm('Remettre à zéro tous les scores du mode entre copains ?'))return;data.partyScores={};data.partyChallengePoints={};activePartyChallenge=null;partyChallengeCompleted=[];partyChallengeDeck=[];persist();renderPartyScores();clearPartyDarts();toast('Compteurs remis à zéro.');}
