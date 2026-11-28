@@ -591,6 +591,44 @@ html,body{overscroll-behavior-y:contain;}
  }
 }
 
+
+/* Mode Soirée mobile : agrandir le tableau de saisie des scores */
+@media(max-width:700px){
+ #party.party-screen .party-play .dartgrid{
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:7px!important;margin:10px 0!important;
+ }
+ #party.party-screen .party-play .dartgrid button{
+  min-height:48px!important;padding:9px 3px!important;
+  font-size:16px!important;font-weight:900!important;
+  border-radius:10px!important;
+ }
+ #party.party-screen .party-play .multiplier-row{
+  gap:7px!important;margin:9px 0!important;
+ }
+ #party.party-screen .party-play .multiplier-row button{
+  min-height:44px!important;padding:8px 4px!important;
+  font-size:14px!important;font-weight:900!important;
+ }
+ #party.party-screen .party-play .entry{
+  gap:7px!important;margin:10px 0!important;
+ }
+ #party.party-screen .party-play .entry input{
+  min-height:48px!important;padding:8px 4px!important;
+  font-size:16px!important;border-radius:9px!important;
+ }
+ #party.party-screen .party-play .party-active-player{
+  font-size:14px!important;padding:8px!important;
+ }
+ #party.party-screen .party-play .party-active-player strong{font-size:20px!important}
+ #party.party-screen .party-play #partyValidateButton{
+  min-height:54px!important;font-size:15px!important;
+ }
+}
+@media(max-width:390px){
+ #party.party-screen .party-play .dartgrid button{min-height:46px!important;font-size:15px!important}
+}
+
 </style></head>
 <body><main class="app">
 <header class="top"><div><div class="brand">DARTS <span>MANIA</span></div><div class="tag">ÇA VA PIQUER !</div></div><div class="avatar" aria-label="Mascotte">🤡</div></header>
