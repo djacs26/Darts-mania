@@ -740,7 +740,7 @@ html,body{overscroll-behavior-y:contain;}
   </div>
   <div class="panel party-play">
    <div class="party-title">🎯 À TOI DE JOUER</div>
-   <div class="party-active-player">Joueur : <strong id="partyActiveName">—</strong> <select class="field party-player-select" id="partyPlayer" onchange="updatePartyTurnLabels()" aria-label="Joueur qui joue"></select></div>
+   <div class="party-active-player">Joueur : <strong id="partyActiveName">—</strong> <select class="field party-player-select" id="partyPlayer" onchange="updatePartyTurnLabels();savePartySession()" aria-label="Joueur qui joue"></select></div>
    <div class="party-entry-live">
     <div class="multiplier-row" id="partyMultipliers"><button type="button" class="active" data-mult="S" onclick="choosePartyMultiplier('S')">DIRECT</button><button type="button" data-mult="D" onclick="choosePartyMultiplier('D')">DOUBLE</button><button type="button" data-mult="T" onclick="choosePartyMultiplier('T')">TRIPLE</button></div>
     <div class="dartgrid" id="partyKeypad"><button type="button" onclick="partyFillNumber(0)">0</button><button type="button" onclick="partyFillNumber(1)">1</button><button type="button" onclick="partyFillNumber(2)">2</button><button type="button" onclick="partyFillNumber(3)">3</button><button type="button" onclick="partyFillNumber(4)">4</button><button type="button" onclick="partyFillNumber(5)">5</button><button type="button" onclick="partyFillNumber(6)">6</button><button type="button" onclick="partyFillNumber(7)">7</button><button type="button" onclick="partyFillNumber(8)">8</button><button type="button" onclick="partyFillNumber(9)">9</button><button type="button" onclick="partyFillNumber(10)">10</button><button type="button" onclick="partyFillNumber(11)">11</button><button type="button" onclick="partyFillNumber(12)">12</button><button type="button" onclick="partyFillNumber(13)">13</button><button type="button" onclick="partyFillNumber(14)">14</button><button type="button" onclick="partyFillNumber(15)">15</button><button type="button" onclick="partyFillNumber(16)">16</button><button type="button" onclick="partyFillNumber(17)">17</button><button type="button" onclick="partyFillNumber(18)">18</button><button type="button" onclick="partyFillNumber(19)">19</button><button type="button" onclick="partyFillNumber(20)">20</button><button type="button" onclick="partyFillNumber(25)">25</button><button type="button" onclick="partyFillNumber(50)">50</button></div>
@@ -1392,7 +1392,6 @@ function updatePartyTurnLabels(){
  if($('partyNextName'))$('partyNextName').textContent=upcoming[0]||'—';
  const list=$('partyUpcomingPlayers');
  if(list)list.innerHTML=upcoming.length?upcoming.map((name,i)=>'<div class="party-upcoming-player"><span>'+(i+1)+'. '+esc(name)+'</span>'+(i===0?'<b>PROCHAIN</b>':'')+'</div>').join(''):'<div class="party-upcoming-empty">Tous les joueurs ont joué ce défi.</div>';
- savePartySession();
 }
 function addPartyParticipant(){
  if(activePartyChallenge)return toast('Termine le défi en cours avant de modifier les joueurs.');
