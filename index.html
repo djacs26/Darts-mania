@@ -467,6 +467,32 @@ html,body{overscroll-behavior-y:contain;}
  }
 }
 
+
+/* Centrage mobile renforcé : sélecteurs plus spécifiques que les anciens styles */
+@media(max-width:700px){
+ #party.party-screen.party-neon .party-wheel{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  width:100%!important;min-width:0!important;box-sizing:border-box!important;
+ }
+ #party.party-screen.party-neon .party-wheel-wrap{
+  position:relative!important;left:auto!important;right:auto!important;top:auto!important;
+  display:block!important;float:none!important;
+  width:218px!important;height:218px!important;max-width:100%!important;
+  aspect-ratio:1/1!important;flex:0 0 auto!important;
+  margin:5px auto 8px!important;transform:none!important;
+  align-self:center!important;box-sizing:border-box!important;
+ }
+ #party.party-screen.party-neon .party-wheel-art.party-wheel-real{
+  display:block!important;position:relative!important;left:auto!important;right:auto!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  max-width:100%!important;max-height:100%!important;margin:0!important;
+  transform:rotate(0deg);box-sizing:border-box!important;
+ }
+}
+@media(max-width:390px){
+ #party.party-screen.party-neon .party-wheel-wrap{width:218px!important;height:218px!important;max-width:100%!important}
+}
+
 </style></head>
 <body><main class="app">
 <header class="top"><div><div class="brand">DARTS <span>MANIA</span></div><div class="tag">ÇA VA PIQUER !</div></div><div class="avatar" aria-label="Mascotte">🤡</div></header>
