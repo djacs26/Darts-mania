@@ -61,6 +61,9 @@ html,body{overscroll-behavior-y:contain;}
 @media(max-width:700px){.party-neon .party-neon-grid{grid-template-columns:1fr 1fr}.party-neon .party-players{grid-column:1;grid-row:1}.party-neon .party-current{grid-column:2;grid-row:1}.party-neon .party-wheel{grid-column:1/-1;grid-row:2}.party-neon .party-play{grid-column:1/-1;grid-row:3}.party-neon .party-wheel-art{width:min(58vw,220px);height:min(58vw,220px)}}
 @media(max-width:390px){.party-neon .party-neon-grid{grid-template-columns:1fr}.party-neon .party-players,.party-neon .party-current,.party-neon .party-wheel,.party-neon .party-play{grid-column:1;grid-row:auto}.party-neon .party-neon-grid>.panel{padding:12px}}
 
+.party-announcement-control{margin:8px 0 10px;padding:9px 10px;border:1px solid #6842a0;border-radius:12px;background:#17102b}
+.party-announcement-control label{margin:0 0 6px;color:#d8b7ff;font-size:11px;font-weight:950;letter-spacing:.6px}
+.party-announcement-control .field{min-height:42px;font-weight:850;border-color:#8054bb;background:#100d1b}
 /* Refonte Mode Soirée : écran de jeu inspiré de la maquette de référence */
 .party-screen{--neon-cyan:#00eaff;--neon-pink:#ff39dc;--neon-yellow:#ffe329;--neon-green:#31ff55}
 .party-banner{text-align:center;margin:0 0 12px;padding:10px 8px 12px;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,#8a1cc5 0,transparent 65%),linear-gradient(90deg,#071a46,#250b43 55%,#071a46);border:1px solid #6e3cff;box-shadow:0 0 18px #7c28ff77}
@@ -742,6 +745,14 @@ html,body{overscroll-behavior-y:contain;}
     <div class="entry"><input class="field" id="pd1" type="text" inputmode="text" maxlength="4" placeholder="Flèche 1"><input class="field" id="pd2" type="text" inputmode="text" maxlength="4" placeholder="Flèche 2"><input class="field" id="pd3" type="text" inputmode="text" maxlength="4" placeholder="Flèche 3"></div>
     <div class="row between"><strong id="partyCurrentScore">0 / 3</strong><button class="btn secondary" onclick="clearPartyDarts()">Effacer</button></div>
    </div>
+   <div class="party-announcement-control">
+    <label for="partyAnnouncementMode">🔊 ANNONCES VOCALES</label>
+    <select class="field" id="partyAnnouncementMode" onchange="setPartyAnnouncementMode(this.value)">
+     <option value="both">Score + commentaires</option>
+     <option value="score">Score uniquement</option>
+     <option value="off">Tout désactiver</option>
+    </select>
+   </div>
    <div class="party-auto-note">Après les trois fléchettes, appuie sur VALIDER LA VOLÉE pour passer au joueur suivant.</div>
    <div class="row"><button class="btn gold" type="button" id="partyValidateButton" onclick="addPartyScore()" disabled>✓ VALIDER LA VOLÉE</button></div>
    <div class="row" id="partyVoiceRow" style="display:none;margin-top:10px"><button class="btn gold" type="button" id="partyVoiceButton" onclick="startScoreVoice('party')">🎙️ Dicter les 3 fléchettes</button><span class="footnote" id="partyVoiceStatus">Option vocale activée</span></div>
@@ -785,7 +796,7 @@ html,body{overscroll-behavior-y:contain;}
 'use strict';
 const $=id=>document.getElementById(id);
 const FRIEND_ROSTER=['Momo','Chonchon','Chou','Séverine','Lucas','Anto','Morgane','Camille','Pascal','Romain','Alex'];
-const DEFAULTS={players:['Joueur 1','Joueur 2',...FRIEND_ROSTER],matches:[],training:[],partyScores:{},partyChallengePoints:{},partyParticipants:[],partyTarget:10,settings:{voice:'on',speaker:'sarcastic',voiceURI:'',rate:'1.04',scoreVoice:'off'}};
+const DEFAULTS={players:['Joueur 1','Joueur 2',...FRIEND_ROSTER],matches:[],training:[],partyScores:{},partyChallengePoints:{},partyParticipants:[],partyTarget:10,settings:{voice:'on',speaker:'sarcastic',voiceURI:'',rate:'1.04',scoreVoice:'off',partyAnnouncementMode:'both'}};
 let data=loadData(),match=loadActiveMatch(),setupType='501',setupOrder=[],cricketViewPlayer=0;
 function loadActiveMatch(){try{const raw=localStorage.getItem('dartsManiaActiveMatch');return raw?JSON.parse(raw):null}catch(e){return null}}
 function saveActiveMatch(){try{if(match&&!match.finished)localStorage.setItem('dartsManiaActiveMatch',JSON.stringify(match));else localStorage.removeItem('dartsManiaActiveMatch')}catch(e){toast('Impossible de sauvegarder la partie sur cet appareil.');}}
@@ -1381,6 +1392,15 @@ function renderPartyScores(){
  const scores=data.partyChallengePoints||{};const rows=participants.map(n=>({name:n,total:Number(scores[n])||0})).sort((a,b)=>b.total-a.total);
  $('partyScoreBoard').innerHTML=rows.length?rows.map((x,i)=>'<div class="historyitem"><span>'+(i+1)+'. '+esc(x.name)+(x.total>=target?' · OBJECTIF ATTEINT':'')+'</span><b>'+x.total+' / '+target+' pts</b></div>').join(''):'Ajoute les joueurs de cette partie.';
 }
+function setPartyAnnouncementMode(mode){
+ const allowed=['both','score','off'];
+ data.settings=data.settings||{};
+ data.settings.partyAnnouncementMode=allowed.includes(mode)?mode:'both';
+ try{localStorage.setItem('dartsManiaV2',JSON.stringify(data));}
+ catch(error){console.warn('Réglage des annonces impossible :',error);}
+ const labels={both:'Score et commentaires activés.',score:'Annonce du score uniquement.',off:'Annonces vocales désactivées.'};
+ toast(labels[data.settings.partyAnnouncementMode]);
+}
 function updatePartyTarget(){data.partyTarget=Number($('partyTarget').value)||10;persist();}
 if($('partyTarget'))$('partyTarget').addEventListener('change',updatePartyTarget);
 let partyMultiplier='S';
@@ -1487,13 +1507,15 @@ function addPartyScore(){
   updatePartyCurrent();
  }
  // La voix est isolée du traitement du score : une erreur audio ne peut plus annuler la validation.
- if(announcement){
+ const announcementMode=(data.settings&&data.settings.partyAnnouncementMode)||'both';
+ const spokenAnnouncement=announcementMode==='off'?'':announcementMode==='score'?total+' points.':announcement;
+ if(spokenAnnouncement){
   const speechDelay=partyWheelSpinning?4400:0;
-  setTimeout(()=>{try{speakPartyAnnouncement(announcement);}catch(voiceError){console.warn('Annonce vocale Mode Soirée :',voiceError);}},speechDelay);
+  setTimeout(()=>{try{speakPartyAnnouncement(spokenAnnouncement);}catch(voiceError){console.warn('Annonce vocale Mode Soirée :',voiceError);}},speechDelay);
  }
 }
 function resetPartyScores(){if(!confirm('Remettre à zéro tous les scores du mode entre copains ?'))return;data.partyScores={};data.partyChallengePoints={};activePartyChallenge=null;partyChallengeCompleted=[];partyChallengeDeck=[];persist();renderPartyScores();clearPartyDarts();toast('Compteurs remis à zéro.');}
-function renderAll(){renderPlayers();renderStats();showTrophies();renderResumePanel();renderPartyScores();$('scoreVoiceRow').style.display=data.settings.scoreVoice==='on'?'flex':'none';$('partyVoiceRow').style.display=data.settings.scoreVoice==='on'?'flex':'none';$('scoreVoiceSetting').value=data.settings.scoreVoice||'off';$('voiceSetting').value=data.settings.voice;$('speakerSetting').value=data.settings.speaker;$('voiceRate').value=data.settings.rate;renderVoiceChoices()}
+function renderAll(){renderPlayers();renderStats();showTrophies();renderResumePanel();renderPartyScores();const partyAnnouncementSelect=$('partyAnnouncementMode');if(partyAnnouncementSelect)partyAnnouncementSelect.value=(data.settings&&data.settings.partyAnnouncementMode)||'both';$('scoreVoiceRow').style.display=data.settings.scoreVoice==='on'?'flex':'none';$('partyVoiceRow').style.display=data.settings.scoreVoice==='on'?'flex':'none';$('scoreVoiceSetting').value=data.settings.scoreVoice||'off';$('voiceSetting').value=data.settings.voice;$('speakerSetting').value=data.settings.speaker;$('voiceRate').value=data.settings.rate;renderVoiceChoices()}
 function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='darts-mania-sauvegarde.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Sauvegarde exportée.')}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.players)||!Array.isArray(x.matches))throw Error();data={...DEFAULTS,...x,settings:{...DEFAULTS.settings,...(x.settings||{})}};persist();toast('Sauvegarde restaurée.')}catch(err){toast('Fichier de sauvegarde invalide.')}};r.readAsText(f)}
 $('scoreVoiceSetting').addEventListener('change',e=>{data.settings.scoreVoice=e.target.value;persist();toast(e.target.value==='on'?'Saisie vocale activée.':'Saisie vocale désactivée.')});$('voiceSetting').addEventListener('change',e=>{data.settings.voice=e.target.value;persist()});$('speakerSetting').addEventListener('change',e=>{data.settings.speaker=e.target.value;persist()});$('voiceRate').addEventListener('change',e=>{data.settings.rate=e.target.value;persist()});$('voiceChoice').addEventListener('change',e=>{data.settings.voiceURI=e.target.value;persist();toast(e.target.value?'Voix sélectionnée.':'Voix française automatique.')});if('speechSynthesis'in window){renderVoiceChoices();window.speechSynthesis.onvoiceschanged=renderVoiceChoices;setTimeout(renderVoiceChoices,500)}
