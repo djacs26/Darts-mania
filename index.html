@@ -833,7 +833,7 @@ function evaluatePartyChallenge(darts,total){
  if(c.modifier){
   if(c.modifier.id==='two-darts')ok=ok&&darts[2].kind==='miss';
   else if(c.modifier.id==='no-triple')ok=ok&&darts.every(d=>d.kind!=='triple');
-  else if(c.modifier.id==='weak-hand')ok=false;
+  // Main faible : consigne de jeu à respecter physiquement, non détectable par le clavier.
  }
  return {success:!!ok,message:ok?c.success:c.fail};
 }
