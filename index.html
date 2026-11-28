@@ -880,9 +880,15 @@ function addPartyScore(){
   const roundFinished=participants.every(n=>partyChallengeCompleted.includes(n));
   const target=Number(data.partyTarget)||10;
   const winnerName=roundFinished?participants.find(n=>(Number(data.partyChallengePoints[n])||0)>=target):null;
-  const comment=total===26?'26, la Drôme !':total<=25?'Ah, on va passer à la règle des 6 flèches !':result.success
-   ?pickFresh(['Ah, enfin trois fléchettes qui ressemblent à quelque chose !','Pas mal… ne prends pas la grosse tête, hein !','La cible a tremblé ! Pour une fois, tu l’as trouvée !','Ça, c’est propre. On va presque finir par te respecter !','Bien joué… profite, ça ne va peut-être pas durer !'])
-   :pickFresh(['Tu visais la cible ou le parking ?','La cible est intacte. Elle te remercie pour cette séance de repos !','Trois fléchettes, et pas une qui a convaincu… magnifique !','On dirait un lancer les yeux fermés !','Même la porte aurait eu plus peur que la cible !','Le bras est en RTT ou quoi ?','On a retrouvé les fléchettes dans le voisinage ?','Ça fait trois essais pour rien. La cible s’ennuie !']);
+  const comment=total===26?'26, la Drôme !':total<=25
+   ?pickFresh(['Ah, on passe aux six fléchettes ? Parce que là, trois, c’était juste l’échauffement !','La cible n’a même pas transpiré. On tente avec les yeux ouverts au prochain tour ?','Petit score, grande confiance… c’est beau d’y croire !','À ce rythme, même le marqueur va s’endormir !','Trois fléchettes pour ça ? Le temps de les ramasser va être plus long que la volée !','On a entendu les fléchettes tomber… la cible, beaucoup moins !'])
+   :result.success
+    ?pickFresh(['Oh la belle ! Comme quoi, quand tu vises la cible, ça marche !','Ça pique ! Garde ce bras-là, on tient peut-être quelque chose !','Propre et net. La cible demande une pause syndicale !','Tu viens de faire taire les mauvaises langues… pour un tour seulement !','Attention, tu vas finir par devenir dangereux !','Une volée qui a du répondant. Ça, c’est du travail !','Le talent s’est réveillé… on ne sait pas pour combien de temps !','Bien envoyé ! Même le voisin a dû entendre la cible trembler !','Voilà une volée qui mérite autre chose qu’un haussement d’épaules !'])
+    :total>=100
+     ?pickFresh(['Gros score, mais le défi t’a glissé entre les doigts. Le tableau ne distribue pas les points pour la beauté !','Ça envoie des watts, mais pas dans la bonne case. La puissance sans précision, c’est le ventilateur !','Belle rafale… dommage, le défi n’a pas signé le reçu !','Tu as sorti le canon, mais tu as raté la cible du contrat !','Le score fait le malin, le défi fait la grimace !'])
+     :total>=60
+      ?pickFresh(['Il y avait de l’idée… mais pas assez pour faire trembler le défi !','Tu chauffes, mais la cible attend encore le grand soir !','Mi-figue, mi-fléchette : ça marque, mais ça ne valide pas !','Pas ridicule… mais pas de quoi écrire une chanson non plus !','Tu as mis un peu de pression. Pas encore assez pour faire plier la cible !'])
+      :pickFresh(['Tu as lancé trois fléchettes ou trois excuses ?','La cible est toujours en pleine forme. Toi, on va te laisser réfléchir !','Ça manque de précision… et peut-être d’un GPS !','La volée est passée, le suspense aussi. Le défi, lui, n’a pas bougé !','On dirait que tu as visé le score… et que tu l’as raté aussi !','La cible t’a vu arriver, elle a eu le temps de se mettre à l’abri !','Trois flèches, zéro frisson. Même le mur derrière s’ennuie !','Le bras est volontaire, la direction est en congé !']);
   const challengeComment=result.message|| (result.success?'Défi réussi !':'Défi raté.');
   const cleanChallengeComment=challengeComment.replace(/défi raté[.!]?/ig,'').replace(/\s+/g,' ').trim();
   const scoreText=name+' : '+total+' points.';
