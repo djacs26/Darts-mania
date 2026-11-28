@@ -753,8 +753,7 @@ html,body{overscroll-behavior-y:contain;}
      <option value="off">Tout désactiver</option>
     </select>
    </div>
-   <div class="party-auto-note">Après les trois fléchettes, appuie sur VALIDER LA VOLÉE pour passer au joueur suivant.</div>
-   <div class="row"><button class="btn gold" type="button" id="partyValidateButton" onclick="addPartyScore()" disabled>✓ VALIDER LA VOLÉE</button></div>
+   <div class="party-auto-note">La volée est validée automatiquement dès la troisième fléchette.</div>
    <div class="row" id="partyVoiceRow" style="display:none;margin-top:10px"><button class="btn gold" type="button" id="partyVoiceButton" onclick="startScoreVoice('party')">🎙️ Dicter les 3 fléchettes</button><span class="footnote" id="partyVoiceStatus">Option vocale activée</span></div>
    <div id="partyScoreNotice" class="notice hidden"></div>
    <div class="party-next">»» JOUEUR SUIVANT : <strong id="partyNextName">—</strong> ««</div>
@@ -1407,7 +1406,22 @@ let partyMultiplier='S';
 function choosePartyMultiplier(mult){partyMultiplier=mult;document.querySelectorAll('#partyMultipliers button').forEach(b=>b.classList.toggle('active',b.dataset.mult===mult))}
 function partyQuickFill(v){const ids=['pd1','pd2','pd3'];let i=ids.findIndex(id=>!$(id).value);if(i<0)return toast('Les trois fléchettes sont déjà saisies.');const field=$(ids[i]);field.value=v;field.dispatchEvent(new Event('input',{bubbles:true}));updatePartyCurrent();}
 function partyFillNumber(n){let v=n===25?'SB':n===50?'DB':n===0?'MISS':(partyMultiplier==='S'?'':partyMultiplier)+n;partyQuickFill(v);choosePartyMultiplier('S')}
-function updatePartyCurrent(){const vals=['pd1','pd2','pd3'].map(id=>parseDart($(id).value));const count=vals.filter(d=>d&&d.thrown).length;$('partyCurrentScore').textContent=count+' / 3 fléchettes saisies';const button=$('partyValidateButton');if(button)button.disabled=!(count===3&&vals.every(d=>d&&d.thrown)&&!!activePartyChallenge&&!partySubmissionLock);}
+function updatePartyCurrent(){
+ const vals=['pd1','pd2','pd3'].map(id=>parseDart($(id).value));
+ const count=vals.filter(d=>d&&d.thrown).length;
+ const complete=count===3&&vals.every(d=>d&&d.thrown);
+ $('partyCurrentScore').textContent=count+' / 3 fléchettes saisies';
+ const button=$('partyValidateButton');if(button)button.disabled=!complete||!activePartyChallenge||partySubmissionLock;
+ clearTimeout(autoPartyTimer);autoPartyTimer=null;
+ // Validation automatique après la troisième saisie, avec un court délai anti-double déclenchement.
+ if(complete&&activePartyChallenge&&!partySubmissionLock&&!partyWheelSpinning){
+  autoPartyTimer=setTimeout(()=>{
+   autoPartyTimer=null;
+   const latest=['pd1','pd2','pd3'].map(id=>parseDart($(id).value));
+   if(latest.length===3&&latest.every(d=>d&&d.thrown)&&activePartyChallenge&&!partySubmissionLock&&!partyWheelSpinning)addPartyScore();
+  },250);
+ }
+}
 function clearPartyDarts(){clearTimeout(autoPartyTimer);['pd1','pd2','pd3'].forEach(id=>$(id).value='');choosePartyMultiplier('S');$('partyCurrentScore').textContent='0 / 3 fléchettes saisies';const button=$('partyValidateButton');if(button)button.disabled=true;partySubmissionLock=false}
 let autoPartyTimer=null,partySubmissionLock=false;
 ['pd1','pd2','pd3'].forEach(id=>$(id).addEventListener('input',updatePartyCurrent));
