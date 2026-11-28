@@ -718,7 +718,7 @@ html,body{overscroll-behavior-y:contain;}
     <label>Score à atteindre</label><select class="field" id="partyTarget"><option value="10" selected>10 points</option><option value="20">20 points</option></select>
     <button class="btn secondary" type="button" onclick="resetPartyScores()">↻ Remettre les scores à zéro</button>
    </details>
-   <div class="party-player-hint">Coche les profils qui participent à cette soirée. La liste reste synchronisée avec tes joueurs habituels.</div>
+   <div class="party-player-hint">Sélectionne ici les participants de la soirée. Les joueurs du 501 sont indépendants. La roue reste bloquée tant qu'au moins un participant n'est pas choisi.</div>
   </div>
   <div class="panel party-wheel">
    <div class="party-title">🎯 LA CIBLE</div>
@@ -795,7 +795,7 @@ html,body{overscroll-behavior-y:contain;}
 'use strict';
 const $=id=>document.getElementById(id);
 const FRIEND_ROSTER=['Momo','Chonchon','Chou','Séverine','Lucas','Anto','Morgane','Camille','Pascal','Romain','Alex'];
-const DEFAULTS={players:['Joueur 1','Joueur 2',...FRIEND_ROSTER],matches:[],training:[],partyScores:{},partyChallengePoints:{},partyParticipants:['Joueur 1','Joueur 2'],partyTarget:10,settings:{voice:'on',speaker:'sarcastic',voiceURI:'',rate:'1.04',scoreVoice:'off',partyAnnouncementMode:'both'}};
+const DEFAULTS={players:['Joueur 1','Joueur 2',...FRIEND_ROSTER],matches:[],training:[],partyScores:{},partyChallengePoints:{},partyParticipants:[],partyParticipantsConfigured:false,partyTarget:10,settings:{voice:'on',speaker:'sarcastic',voiceURI:'',rate:'1.04',scoreVoice:'off',partyAnnouncementMode:'both'}};
 let data=loadData(),match=loadActiveMatch(),setupType='501',setupOrder=[],cricketViewPlayer=0;
 function loadActiveMatch(){try{const raw=localStorage.getItem('dartsManiaActiveMatch');return raw?JSON.parse(raw):null}catch(e){return null}}
 function saveActiveMatch(){try{if(match&&!match.finished)localStorage.setItem('dartsManiaActiveMatch',JSON.stringify(match));else localStorage.removeItem('dartsManiaActiveMatch')}catch(e){toast('Impossible de sauvegarder la partie sur cet appareil.');}}
@@ -817,7 +817,7 @@ renderPartyTargetWheel();
 }
 function resumeMatch(){if(!match)return toast('Aucune partie sauvegardée.');show('match');renderMatch();toast('Partie reprise !')}
 function deleteSavedMatch(){if(!match)return;if(!confirm('Effacer définitivement la partie sauvegardée ?'))return;match=null;saveActiveMatch();renderAll();toast('Sauvegarde de partie effacée.')}
-function loadData(){try{const x=JSON.parse(localStorage.getItem('dartsManiaV2')||'null');if(!x)return structuredClone(DEFAULTS);const players=Array.isArray(x.players)?x.players.slice():DEFAULTS.players.slice();FRIEND_ROSTER.forEach(n=>{if(!players.some(p=>String(p).toLocaleLowerCase('fr')===n.toLocaleLowerCase('fr')))players.push(n)});const oldParty=Array.isArray(x.partyParticipants)?x.partyParticipants.filter(n=>typeof n==='string'&&n.trim()):[];oldParty.forEach(n=>{if(!players.some(p=>String(p).toLocaleLowerCase('fr')===n.toLocaleLowerCase('fr')))players.push(n)});const loaded={...DEFAULTS,...x,players,settings:{...DEFAULTS.settings,...(x.settings||{})}};const selected=oldParty.map(n=>players.find(p=>String(p).toLocaleLowerCase('fr')===n.toLocaleLowerCase('fr'))).filter(Boolean).slice(0,8);loaded.partyParticipants=selected.length?selected:players.slice(0,Math.min(2,players.length));return loaded}catch(e){return structuredClone(DEFAULTS)}}
+function loadData(){try{const x=JSON.parse(localStorage.getItem('dartsManiaV2')||'null');if(!x)return structuredClone(DEFAULTS);const players=Array.isArray(x.players)?x.players.slice():DEFAULTS.players.slice();FRIEND_ROSTER.forEach(n=>{if(!players.some(p=>String(p).toLocaleLowerCase('fr')===n.toLocaleLowerCase('fr')))players.push(n)});const oldParty=Array.isArray(x.partyParticipants)?x.partyParticipants.filter(n=>typeof n==='string'&&n.trim()):[];oldParty.forEach(n=>{if(!players.some(p=>String(p).toLocaleLowerCase('fr')===n.toLocaleLowerCase('fr')))players.push(n)});const loaded={...DEFAULTS,...x,players,settings:{...DEFAULTS.settings,...(x.settings||{})}};const selected=oldParty.map(n=>players.find(p=>String(p).toLocaleLowerCase('fr')===n.toLocaleLowerCase('fr'))).filter(Boolean).slice(0,8);loaded.partyParticipantsConfigured=x.partyParticipantsConfigured===true;loaded.partyParticipants=loaded.partyParticipantsConfigured?selected:[];return loaded}catch(e){return structuredClone(DEFAULTS)}}
 function persist(){localStorage.setItem('dartsManiaV2',JSON.stringify(data));saveActiveMatch();renderAll()}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function show(v){document.body.classList.toggle('matching',v==='match');document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));renderAll();if(v==='party'&&!activePartyChallenge){const participantMenu=document.querySelector('#party details.party-menu');if(participantMenu)participantMenu.open=true;}window.scrollTo(0,0)}
@@ -1396,7 +1396,7 @@ function togglePartyParticipant(input){
   if(participants.length<=1){input.checked=true;return toast('Il faut garder au moins un joueur pour jouer.');}
   const index=participants.indexOf(name);if(index>=0)participants.splice(index,1);
  }
- data.partyParticipants=participants;partyChallengeCompleted=[];persist();
+ data.partyParticipants=participants;data.partyParticipantsConfigured=true;partyChallengeCompleted=[];persist();
 }
 function updatePartyTurnLabels(){
  const participants=getPartyParticipants();
@@ -1418,6 +1418,7 @@ function updatePartyTurnLabels(){
 function renderPartyScores(){
  const participants=getPartyParticipants(),list=$('partyParticipantList');
  if($('partyPlayerCount'))$('partyPlayerCount').textContent=participants.length;
+ const spinButton=document.querySelector('.party-spin');if(spinButton)spinButton.disabled=participants.length===0||partyWheelSpinning;
  if(list){
   list.innerHTML=data.players.map(n=>'<label class="player" style="display:flex;align-items:center;gap:8px"><input type="checkbox" value="'+esc(n)+'" '+(participants.includes(n)?'checked':'')+' onchange="togglePartyParticipant(this)" '+(activePartyChallenge?'disabled':'')+' style="width:20px;height:20px"><span class="name">'+esc(n)+'</span></label>').join('')||'<p class="muted">Crée d’abord des profils dans Joueurs.</p>';
  }
