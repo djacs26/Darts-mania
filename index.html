@@ -884,7 +884,7 @@ function addPartyScore(){
    ?pickFresh(['Bien joué ! Belle précision !','Propre, celle-là !','Ça, c’est fait ! Joli coup !','Magnifique, tu as assuré !'])
    :pickFresh(['Dommage, on fera mieux !','Pas cette fois, on remet ça.','La cible a résisté !','Raté, mais on ne lâche rien !']);
   const challengeComment=result.message||(result.success?'Défi réussi !':'Défi raté.');
-  const scoreText=name+' : '+total+' points. '+(result.success?'Défi réussi, un point.':'Défi raté, zéro point.');
+  const scoreText=name+' : '+total+' points.';
   clearTimeout(autoPartyTimer);
   ['pd1','pd2','pd3'].forEach(id=>$(id).value='');
   choosePartyMultiplier('S');
