@@ -1415,30 +1415,6 @@ function updatePartyTurnLabels(){
  const list=$('partyUpcomingPlayers');
  if(list)list.innerHTML=upcoming.length?upcoming.map((name,i)=>'<div class="party-upcoming-player"><span>'+(i+1)+'. '+esc(name)+'</span>'+(i===0?'<b>PROCHAIN</b>':'')+'</div>').join(''):'<div class="party-upcoming-empty">Tous les joueurs ont joué ce défi.</div>';
 }
-function addPartyParticipant(){
- if(activePartyChallenge)return toast('Termine le défi en cours avant de modifier les joueurs.');
- const field=$('partyNewPlayer'),name=field.value.trim();
- if(!name)return toast('Saisis un prénom.');
- const participants=getPartyParticipants();
- if(participants.length>=8)return toast('Maximum : 8 joueurs.');
- if(participants.some(n=>n.toLocaleLowerCase('fr')===name.toLocaleLowerCase('fr')))return toast('Ce joueur est déjà inscrit.');
- data.partyParticipants=[...participants,name];data.partyChallengePoints=data.partyChallengePoints||{};data.partyChallengePoints[name]=0;field.value='';partyChallengeCompleted=[];persist();
-}
-function setPartyPlayerCount(value){
- if(activePartyChallenge)return toast('Termine le défi en cours avant de modifier les joueurs.');
- const wanted=Math.max(1,Math.min(8,Number(value)||1));
- const participants=getPartyParticipants().slice();
- while(participants.length>wanted)participants.pop();
- while(participants.length<wanted){let n='Joueur '+(participants.length+1),suffix=2;while(participants.includes(n)){n='Joueur '+(participants.length+1)+' ('+suffix+')';suffix++}participants.push(n)}
- data.partyParticipants=participants;data.partyChallengePoints=data.partyChallengePoints||{};
- participants.forEach(n=>{if(!Number.isFinite(Number(data.partyChallengePoints[n])))data.partyChallengePoints[n]=0});
- partyChallengeCompleted=[];persist();
-}
-function removePartyParticipant(name){
- if(activePartyChallenge)return toast('Termine le défi en cours avant de modifier les joueurs.');
- if(getPartyParticipants().length<=1)return toast('Garde au moins un joueur : le Mode Soirée fonctionne aussi en solo.');
- data.partyParticipants=getPartyParticipants().filter(n=>n!==name);partyChallengeCompleted=[];if(data.partyPlayer===name)delete data.partyPlayer;persist();
-}
 function renderPartyScores(){
  const participants=getPartyParticipants(),list=$('partyParticipantList');
  if($('partyPlayerCount'))$('partyPlayerCount').textContent=participants.length;
