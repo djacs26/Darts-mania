@@ -817,7 +817,7 @@ renderPartyTargetWheel();
 }
 function resumeMatch(){if(!match)return toast('Aucune partie sauvegardée.');show('match');renderMatch();toast('Partie reprise !')}
 function deleteSavedMatch(){if(!match)return;if(!confirm('Effacer définitivement la partie sauvegardée ?'))return;match=null;saveActiveMatch();renderAll();toast('Sauvegarde de partie effacée.')}
-function loadData(){try{const x=JSON.parse(localStorage.getItem('dartsManiaV2')||'null');if(!x)return structuredClone(DEFAULTS);const players=Array.isArray(x.players)?x.players.slice():DEFAULTS.players.slice();FRIEND_ROSTER.forEach(n=>{if(!players.some(p=>String(p).toLocaleLowerCase('fr')===n.toLocaleLowerCase('fr')))players.push(n)});const loaded={...DEFAULTS,...x,players,settings:{...DEFAULTS.settings,...(x.settings||{})}};const selected=Array.isArray(x.partyParticipants)?x.partyParticipants.filter(n=>typeof n==='string'&&players.includes(n)).slice(0,8):[];loaded.partyParticipants=selected.length?selected:players.slice(0,Math.min(2,players.length));return loaded}catch(e){return structuredClone(DEFAULTS)}}
+function loadData(){try{const x=JSON.parse(localStorage.getItem('dartsManiaV2')||'null');if(!x)return structuredClone(DEFAULTS);const players=Array.isArray(x.players)?x.players.slice():DEFAULTS.players.slice();FRIEND_ROSTER.forEach(n=>{if(!players.some(p=>String(p).toLocaleLowerCase('fr')===n.toLocaleLowerCase('fr')))players.push(n)});const oldParty=Array.isArray(x.partyParticipants)?x.partyParticipants.filter(n=>typeof n==='string'&&n.trim()):[];oldParty.forEach(n=>{if(!players.some(p=>String(p).toLocaleLowerCase('fr')===n.toLocaleLowerCase('fr')))players.push(n)});const loaded={...DEFAULTS,...x,players,settings:{...DEFAULTS.settings,...(x.settings||{})}};const selected=oldParty.map(n=>players.find(p=>String(p).toLocaleLowerCase('fr')===n.toLocaleLowerCase('fr'))).filter(Boolean).slice(0,8);loaded.partyParticipants=selected.length?selected:players.slice(0,Math.min(2,players.length));return loaded}catch(e){return structuredClone(DEFAULTS)}}
 function persist(){localStorage.setItem('dartsManiaV2',JSON.stringify(data));saveActiveMatch();renderAll()}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function show(v){document.body.classList.toggle('matching',v==='match');document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));renderAll();window.scrollTo(0,0)}
@@ -1301,14 +1301,17 @@ function savePartySession(){
 function renderPartyResume(){
  const panel=$('partyResumePanel');if(!panel)return;
  let state=null;try{state=JSON.parse(localStorage.getItem('dartsManiaPartySessionV1')||'null');}catch(e){}
- const valid=!!(!activePartyChallenge&&state&&Number.isFinite(Number(state.number))&&state.challengeLabel&&Array.isArray(state.participants)&&state.participants.length>0);
+ const savedParticipants=Array.isArray(state?.participants)?state.participants:getPartyParticipants();
+ const valid=!!(!activePartyChallenge&&state&&Number.isFinite(Number(state.number))&&state.challengeLabel&&savedParticipants.length>0);
  panel.classList.toggle('hidden',!valid);
  if(valid&&$('partyResumeText'))$('partyResumeText').textContent='Défi : '+state.challengeLabel.replace(/^🎯\\s*/,'')+' · '+(state.completed?.length||0)+' joueur(s) déjà passé(s).';
 }
 function resumePartySession(){
  let state=null;try{state=JSON.parse(localStorage.getItem('dartsManiaPartySessionV1')||'null');}catch(e){}
- if(!state||!Number.isFinite(Number(state.number))||!Array.isArray(state.participants)||!state.participants.length)return toast('Aucune partie sauvegardée à reprendre.');
- const restoredParticipants=state.participants.filter(n=>data.players.includes(n)).slice(0,8);
+ if(!state||!Number.isFinite(Number(state.number)))return toast('Aucune partie sauvegardée à reprendre.');
+ const savedParticipants=Array.isArray(state.participants)?state.participants:getPartyParticipants();
+ if(!savedParticipants.length)return toast('Aucune liste de joueurs sauvegardée pour cette partie.');
+ const restoredParticipants=savedParticipants.filter(n=>data.players.includes(n)).slice(0,8);
  if(!restoredParticipants.length)return toast('Les joueurs de la sauvegarde ne sont plus présents dans tes profils.');
  data.partyParticipants=restoredParticipants;
  activePartyChallenge=makePartyNumberChallenge(Number(state.number));
