@@ -304,6 +304,64 @@ html,body{overscroll-behavior-y:contain;}
  .party-screen .party-challenge-menu .party-challenge{font-size:11px;min-height:50px;padding:6px;margin-top:5px}
 }
 
+
+/* V24 — Mode Soirée mobile : cible en haut, classement immédiatement dessous */
+@media(max-width:700px){
+ .party-screen .party-banner{padding:5px 7px;margin-bottom:5px;border-width:2px}
+ .party-screen .party-brand{font-size:16px;line-height:1.1}
+ .party-screen .party-heading{font-size:21px;line-height:1.05}
+ .party-screen .party-subtitle{font-size:9px}
+ .party-screen .party-neon-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"wheel" "board" "play" "challenge" "players";
+  gap:5px;
+ }
+ .party-screen .party-wheel{grid-area:wheel}
+ .party-screen .party-leaderboard{grid-area:board}
+ .party-screen .party-play{grid-area:play}
+ .party-screen .party-current{grid-area:challenge}
+ .party-screen .party-players{grid-area:players}
+ .party-screen .party-neon-grid>.panel{padding:6px 8px;border-radius:8px}
+ .party-screen .party-title{font-size:11px;margin:0 0 3px}
+ .party-screen .party-wheel-wrap{width:min(42vw,154px);margin:2px auto 4px}
+ .party-screen .party-wheel-real{width:100%;height:100%;min-width:0;min-height:0;margin:0;border-width:4px}
+ .party-screen .party-wheel-center{width:30px;height:30px;font-size:15px}
+ .party-screen .party-spin{min-height:30px;padding:4px 8px;font-size:10px}
+ .party-screen .party-leaderboard #partyScoreBoard{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;margin:0;max-height:none;overflow:visible
+ }
+ .party-screen .party-leaderboard #partyScoreBoard .historyitem{padding:4px 6px;font-size:10px;line-height:1.15}
+ .party-screen .party-play .party-title{margin-bottom:2px}
+ .party-screen .party-active-player{padding:1px;font-size:10px}
+ .party-screen .party-active-player strong{font-size:14px}
+ .party-screen .party-player-select{min-height:25px;font-size:10px}
+ .party-screen .party-play .multiplier-row{margin:3px 0;gap:4px}
+ .party-screen .party-play .multiplier-row button{min-height:27px;padding:3px;font-size:9px}
+ .party-screen .party-play .dartgrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin:3px 0}
+ .party-screen .party-play .dartgrid button{min-height:27px;padding:2px;font-size:10px}
+ .party-screen .party-play .entry{gap:4px;margin:3px 0}
+ .party-screen .party-play .entry input{min-height:27px;padding:3px;font-size:10px}
+ .party-screen .party-play .row.between{margin-top:2px}
+ .party-screen .party-play .party-auto-note{margin:3px auto;padding:4px;font-size:9px}
+ .party-screen .party-play #partyValidateButton{min-height:34px;font-size:10px}
+ .party-screen .party-play .row:has(>#partyValidateButton){position:static;margin:3px 0 0;padding:0;background:none;border:0;box-shadow:none}
+ .party-screen .party-next{margin-top:3px;padding:3px;font-size:10px}
+ .party-screen .party-next strong{font-size:14px}
+ .party-screen .party-challenge-menu{padding:4px 7px}
+ .party-screen .party-challenge-menu summary{font-size:10px;padding:3px}
+ .party-screen .party-challenge-menu .party-challenge{min-height:0;margin-top:4px;padding:6px;font-size:10px}
+ .party-screen .party-players .party-menu{margin:0;padding:5px 7px}
+ .party-screen .party-player-hint{display:none}
+}
+@media(max-width:390px){
+ .party-screen .party-wheel-wrap{width:min(40vw,140px)}
+ .party-screen .party-neon-grid{gap:4px}
+ .party-screen .party-neon-grid>.panel{padding:5px 6px}
+ .party-screen .party-leaderboard #partyScoreBoard .historyitem{font-size:9px;padding:4px}
+ .party-screen .party-play .dartgrid button{min-height:25px;font-size:9px}
+}
+
 </style></head>
 <body><main class="app">
 <header class="top"><div><div class="brand">DARTS <span>MANIA</span></div><div class="tag">ÇA VA PIQUER !</div></div><div class="avatar" aria-label="Mascotte">🤡</div></header>
@@ -369,7 +427,7 @@ html,body{overscroll-behavior-y:contain;}
  <div class="party-neon-grid">
   <div class="panel party-players">
    <div class="party-title">👥 JOUEURS (<span id="partyPlayerCount">0</span>)</div>
-   <details class="party-menu" open><summary>⚙️ Gérer les participants <span>＋</span></summary>
+   <details class="party-menu"><summary>⚙️ Gérer les participants <span>＋</span></summary>
     <label>Nombre de joueurs</label><select class="field" id="partyPlayerCountSelect" onchange="setPartyPlayerCount(this.value)"><option value="1">1 joueur — solo</option><option value="2">2 joueurs</option><option value="3">3 joueurs</option><option value="4">4 joueurs</option><option value="5">5 joueurs</option><option value="6">6 joueurs</option><option value="7">7 joueurs</option><option value="8">8 joueurs</option></select>
     <label>Ajouter un joueur pour cette partie</label>
     <div class="row"><input class="field" id="partyNewPlayer" maxlength="22" placeholder="Prénom du joueur"><button class="btn" type="button" onclick="addPartyParticipant()">＋</button></div>
