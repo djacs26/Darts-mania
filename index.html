@@ -148,6 +148,18 @@ html,body{overscroll-behavior-y:contain;}
  .party-screen .party-play .dartgrid button{min-height:29px;font-size:10px}
 }
 
+
+/* Cible traditionnelle à 22 secteurs — Mode Soirée uniquement */
+.party-screen .party-wheel-real{background:conic-gradient(from -8.1818deg,#171717 0deg 8.1818deg,#f4f0e8 8.1818deg 16.3636deg,#171717 16.3636deg 24.5454deg,#f4f0e8 24.5454deg 32.7272deg,#171717 32.7272deg 40.909deg,#f4f0e8 40.909deg 49.0908deg,#171717 49.0908deg 57.2726deg,#f4f0e8 57.2726deg 65.4544deg,#171717 65.4544deg 73.6362deg,#f4f0e8 73.6362deg 81.818deg,#171717 81.818deg 90deg,#f4f0e8 90deg 98.1818deg,#171717 98.1818deg 106.3636deg,#f4f0e8 106.3636deg 114.5454deg,#171717 114.5454deg 122.7272deg,#f4f0e8 122.7272deg 130.909deg,#171717 130.909deg 139.0908deg,#f4f0e8 139.0908deg 147.2726deg,#171717 147.2726deg 155.4544deg,#f4f0e8 155.4544deg 163.6362deg,#171717 163.6362deg 171.818deg,#f4f0e8 171.818deg 180deg,#171717 180deg 188.1818deg,#f4f0e8 188.1818deg 196.3636deg,#171717 196.3636deg 204.5454deg,#f4f0e8 204.5454deg 212.7272deg,#171717 212.7272deg 220.909deg,#f4f0e8 220.909deg 229.0908deg,#171717 229.0908deg 237.2726deg,#f4f0e8 237.2726deg 245.4544deg,#171717 245.4544deg 253.6362deg,#f4f0e8 253.6362deg 261.818deg,#171717 261.818deg 270deg,#f4f0e8 270deg 278.1818deg,#171717 278.1818deg 286.3636deg,#f4f0e8 286.3636deg 294.5454deg,#171717 294.5454deg 302.7272deg,#f4f0e8 302.7272deg 310.909deg,#171717 310.909deg 319.0908deg,#f4f0e8 319.0908deg 327.2726deg,#171717 327.2726deg 335.4544deg,#f4f0e8 335.4544deg 343.6362deg,#171717 343.6362deg 351.818deg,#f4f0e8 351.818deg 360deg)!important;position:relative}
+.party-screen .party-wheel-real:before{inset:9px!important;border:5px solid #b51f2c!important;border-radius:50%;pointer-events:none}
+.party-target-rings{position:absolute;inset:17%;border-radius:50%;border:3px solid #b51f2c;background:radial-gradient(circle,transparent 0 12%,#b51f2c 12.5% 14%,transparent 14.5% 38%,#b51f2c 38.5% 41%,transparent 41.5%);pointer-events:none}
+.party-target-labels{position:absolute;inset:0;z-index:1;pointer-events:none}
+.party-target-number{position:absolute;left:50%;top:50%;width:18px;text-align:center;font-size:10px;font-weight:1000;color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000}
+.party-target-number:nth-child(even){color:#ffe329}
+.party-target-number.bull-number{color:#fff;background:#b51f2c;border-radius:50%;font-size:8px;width:16px;padding:2px 0}
+.party-target-number.inner-bull-number{color:#fff;background:#d71920;border:1px solid #fff;border-radius:50%;font-size:7px;width:13px;padding:2px 0}
+.party-screen .party-wheel-center{background:#b51f2c;border-color:#f5e6cf}
+@media(max-width:700px){.party-target-number{font-size:9px;width:16px}}
 </style></head>
 <body><main class="app">
 <header class="top"><div><div class="brand">DARTS <span>MANIA</span></div><div class="tag">ÇA VA PIQUER !</div></div><div class="avatar" aria-label="Mascotte">🤡</div></header>
@@ -225,7 +237,7 @@ html,body{overscroll-behavior-y:contain;}
   </div>
   <div class="panel party-wheel">
    <div class="party-title">🎡 LA ROUE DES DÉFIS</div>
-   <div class="party-wheel-wrap"><div class="party-wheel-pointer" aria-hidden="true"></div><div class="party-wheel-art party-wheel-real" id="partyWheel" aria-label="Roue à douze défis"><span class="party-wheel-label" style="transform:translate(-50%,-50%) rotate(15deg) translateY(-72px) rotate(-15deg)">T20 / T19</span><span class="party-wheel-label" style="transform:translate(-50%,-50%) rotate(45deg) translateY(-72px) rotate(-45deg)">2 TRIPLES</span><span class="party-wheel-label" style="transform:translate(-50%,-50%) rotate(75deg) translateY(-72px) rotate(-75deg)">2 DOUBLES</span><span class="party-wheel-label" style="transform:translate(-50%,-50%) rotate(105deg) translateY(-72px) rotate(-105deg)">BULL</span><span class="party-wheel-label" style="transform:translate(-50%,-50%) rotate(135deg) translateY(-72px) rotate(-135deg)">120 PTS</span><span class="party-wheel-label" style="transform:translate(-50%,-50%) rotate(165deg) translateY(-72px) rotate(-165deg)">130 PTS</span><span class="party-wheel-label" style="transform:translate(-50%,-50%) rotate(195deg) translateY(-72px) rotate(-195deg)">19-18-17</span><span class="party-wheel-label" style="transform:translate(-50%,-50%) rotate(225deg) translateY(-72px) rotate(-225deg)">20-14-7</span><span class="party-wheel-label" style="transform:translate(-50%,-50%) rotate(255deg) translateY(-72px) rotate(-255deg)">3 MULTIPLES</span><span class="party-wheel-label" style="transform:translate(-50%,-50%) rotate(285deg) translateY(-72px) rotate(-285deg)">DOUBLE 20</span><span class="party-wheel-label" style="transform:translate(-50%,-50%) rotate(315deg) translateY(-72px) rotate(-315deg)">2 BULLS</span><span class="party-wheel-label" style="transform:translate(-50%,-50%) rotate(345deg) translateY(-72px) rotate(-345deg)">3 TRIPLES</span><div class="party-wheel-center">🎯</div></div></div>
+   <div class="party-wheel-wrap"><div class="party-wheel-pointer" aria-hidden="true"></div><div class="party-wheel-art party-wheel-real" id="partyWheel" aria-label="Cible de fléchettes : secteurs 1 à 20, bull 25 et bullseye 50"><div class="party-target-labels" id="partyTargetLabels"></div><div class="party-target-rings" aria-hidden="true"></div><div class="party-wheel-center">🎯</div></div></div>
    <button class="btn gold party-spin" onclick="spinChallenge()">🎡 LANCER LA ROUE</button>
   </div>
   <div class="panel party-current">
@@ -303,6 +315,7 @@ function clearSavedMatchData(){
  match=null;
  localStorage.removeItem("dartsManiaActiveMatch");
  renderAll();
+renderPartyTargetWheel();
  toast("Partie sauvegardée supprimée.");
 }
 function resumeMatch(){if(!match)return toast('Aucune partie sauvegardée.');show('match');renderMatch();toast('Partie reprise !')}
@@ -746,10 +759,65 @@ const PARTY_CHALLENGES=[
  ,{id:'twoBulls',label:'🎯 Défi : touche deux bulls (25 ou 50) dans la même volée.',success:'Deux bulls dans la volée : précision chirurgicale !',near:'Un bull, c’est bien. Deux, c’était le contrat.',fail:'Pas deux bulls : le centre était pourtant au rendez-vous.'}
  ,{id:'threeTriples',label:'💥 Défi : réalise trois triples dans la même volée.',success:'Trois triples ! Volée monstrueuse, défi réussi.',near:'Deux triples, c’est fort… mais il en fallait trois.',fail:'Pas trois triples : défi raté.'}
 ];
-const PARTY_WHEEL_IDS=['triple20or19','twoTriples','twoDoubles','bull','score120','score130','sequence191817','sequence207','threeMultipliers','double20','twoBulls','threeTriples'];
+const PARTY_TARGET_ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5,25,50];
 let partyChallengeDeck=[];
 let partyWheelSpinning=false;
-function spinChallenge(silentAnnouncement=false){if(activePartyChallenge)return toast('Un défi est déjà en cours.');if(partyWheelSpinning)return;const participants=getPartyParticipants();if(participants.length<1)return toast('Choisis au moins un joueur dans le menu des participants.');const target=Number(data.partyTarget)||10;if(participants.some(n=>Number((data.partyChallengePoints||{})[n])>=target))return toast('La partie est gagnée. Remets les compteurs à zéro pour recommencer.');const wheelPool=PARTY_CHALLENGES.filter(c=>PARTY_WHEEL_IDS.includes(c.id));if(!partyChallengeDeck.length){partyChallengeDeck=wheelPool.slice();for(let i=partyChallengeDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[partyChallengeDeck[i],partyChallengeDeck[j]]=[partyChallengeDeck[j],partyChallengeDeck[i]]}}activePartyChallenge=partyChallengeDeck.pop();partyChallengeCompleted=[];const firstParticipant=participants[0];$('challenge').textContent='La roue tourne…';$('challenge').classList.remove('hidden');renderPartyScores();$('partyPlayer').value=firstParticipant;updatePartyTurnLabels();clearPartyDarts();const wheel=$('partyWheel'),spinButton=document.querySelector('.party-spin'),sectorIndex=PARTY_WHEEL_IDS.indexOf(activePartyChallenge.id);partyWheelSpinning=true;if(wheel){const current=Number(wheel.dataset.rotation)||0;const targetAngle=(360-(sectorIndex*30+15))%360;const rotation=current+1800+((targetAngle-current%360+360)%360);wheel.dataset.rotation=String(rotation);wheel.classList.add('spinning');wheel.style.transform='rotate('+rotation+'deg)'}if(spinButton)spinButton.disabled=true;setTimeout(()=>{partyWheelSpinning=false;if(wheel)wheel.classList.remove('spinning');if(spinButton)spinButton.disabled=false;$('challenge').textContent=activePartyChallenge.label+' — même défi pour tous les joueurs';if(!silentAnnouncement)speakPartyAnnouncement(activePartyChallenge.label+' '+firstParticipant+', tu commences !');},4300);}
+function renderPartyTargetWheel(){
+ const labels=$('partyTargetLabels');if(!labels||labels.childElementCount)return;
+ PARTY_TARGET_ORDER.forEach((n,i)=>{
+  const el=document.createElement('span');el.className='party-target-number'+(n===25?' bull-number':n===50?' inner-bull-number':'');
+  const angle=i*360/PARTY_TARGET_ORDER.length+180/PARTY_TARGET_ORDER.length;
+  el.textContent=String(n);el.style.transform='translate(-50%,-50%) rotate('+angle+'deg) translateY(-'+(n>=25?76:91)+'px) rotate('+(-angle)+'deg)';
+  labels.appendChild(el);
+ });
+}
+function makePartyNumberChallenge(n){
+ const modifier=Math.random()<0.22?[
+  {id:'weak-hand',label:'Défi mystère : lance avec ta main faible',test:d=>d.every(x=>x.hand==='weak')},
+  {id:'two-darts',label:'Défi mystère : tu n’as que tes deux premières fléchettes',test:d=>d.slice(0,2).every(x=>x.thrown)&&!d[2].thrown},
+  {id:'no-triple',label:'Défi mystère : pas le droit au triple',test:d=>d.every(x=>x.kind!=='triple')}
+ ][Math.floor(Math.random()*3)]:null;
+ let task;
+ if(n===50)task={label:'Touche le bullseye (50) au moins une fois',test:d=>d.some(x=>x.kind==='doubleBull')};
+ else if(n===25)task={label:'Touche le bull extérieur (25) au moins une fois',test:d=>d.some(x=>x.kind==='singleBull')};
+ else if(n===20)task={label:'Touche le triple 20 ET le simple 20 dans la même volée',test:d=>d.some(x=>x.kind==='triple'&&partyBaseNumber(x)===20)&&d.some(x=>x.kind==='single'&&partyBaseNumber(x)===20)};
+ else if(n===19)task={label:'Touche deux fois le secteur 19',test:d=>d.filter(x=>partyBaseNumber(x)===19).length>=2};
+ else if(n===18)task={label:'Marque au moins 36 points avec au moins une fléchette dans le 18',test:(d,t)=>t>=36&&d.some(x=>partyBaseNumber(x)===18)};
+ else if([17,16,12,10,8].includes(n))task={label:'Touche le double '+n+' au moins une fois',test:d=>d.some(x=>x.kind==='double'&&partyBaseNumber(x)===n)};
+ else if(n===14)task={label:'Marque au moins 28 points avec au moins une touche dans le 14',test:(d,t)=>t>=28&&d.some(x=>partyBaseNumber(x)===14)};
+ else task={label:'Touche le secteur '+n+' au moins deux fois',test:d=>d.filter(x=>partyBaseNumber(x)===n).length>=2};
+ return {id:'target-'+n,number:n,label:'🎯 Numéro '+n+' : '+task.label+(modifier?' — '+modifier.label:''),success:'Numéro '+n+' validé ! Bien joué.',fail:'Le numéro '+n+' résiste encore. Défi raté.',task,modifier};
+}
+function spinChallenge(silentAnnouncement=false){
+ if(activePartyChallenge)return toast('Un défi est déjà en cours.');
+ if(partyWheelSpinning)return;
+ const participants=getPartyParticipants();
+ if(participants.length<1)return toast('Choisis au moins un joueur dans le menu des participants.');
+ const target=Number(data.partyTarget)||10;
+ if(participants.some(n=>Number((data.partyChallengePoints||{})[n])>=target))return toast('La partie est gagnée. Remets les compteurs à zéro pour recommencer.');
+ renderPartyTargetWheel();
+ const number=PARTY_TARGET_ORDER[Math.floor(Math.random()*PARTY_TARGET_ORDER.length)];
+ activePartyChallenge=makePartyNumberChallenge(number);
+ partyChallengeCompleted=[];
+ const firstParticipant=participants[0];
+ $('challenge').textContent='La cible tourne…';$('challenge').classList.remove('hidden');
+ renderPartyScores();$('partyPlayer').value=firstParticipant;updatePartyTurnLabels();clearPartyDarts();
+ const wheel=$('partyWheel'),spinButton=document.querySelector('.party-spin');
+ partyWheelSpinning=true;
+ if(wheel){
+  const current=Number(wheel.dataset.rotation)||0;
+  const sectorIndex=PARTY_TARGET_ORDER.indexOf(number);
+  const targetAngle=(360-(sectorIndex*360/PARTY_TARGET_ORDER.length+180/PARTY_TARGET_ORDER.length))%360;
+  const rotation=current+1800+((targetAngle-current%360+360)%360);
+  wheel.dataset.rotation=String(rotation);wheel.classList.add('spinning');wheel.style.transform='rotate('+rotation+'deg)';
+ }
+ if(spinButton)spinButton.disabled=true;
+ setTimeout(()=>{
+  partyWheelSpinning=false;if(wheel)wheel.classList.remove('spinning');if(spinButton)spinButton.disabled=false;
+  $('challenge').textContent=activePartyChallenge.label+' — même défi pour tous les joueurs';
+  if(!silentAnnouncement)speakPartyAnnouncement(activePartyChallenge.label+' '+firstParticipant+', tu commences !');
+ },4300);
+}
 function partyBaseNumber(d){
  if(d.kind==='singleBull'||d.kind==='doubleBull')return 25;
  if(d.kind==='miss'||d.kind==='empty')return 0;
@@ -759,53 +827,15 @@ function partyBaseNumber(d){
 }
 function evaluatePartyChallenge(darts,total){
  if(!activePartyChallenge)return {success:false,message:'Aucun défi actif. Fais tourner la roue avant de lancer les fléchettes.'};
- const c=activePartyChallenge,thrown=darts.filter(d=>d.thrown),nums=darts.map(partyBaseNumber),triples=darts.filter(d=>d.kind==='triple'),doubles=darts.filter(d=>d.kind==='double'),bulls=darts.filter(d=>d.kind==='singleBull'||d.kind==='doubleBull');
- // Un défi se joue toujours sur trois fléchettes réellement saisies.
- let ok=darts.length===3&&thrown.length===3,near=false;
- const seq=a=>ok&&a.every((n,i)=>nums[i]===n);
- switch(c.id){
- case 'sequence207':ok=seq([20,14,7]);break;
- case 'sequence191817':ok=seq([19,18,17]);break;
- case 'triple7':ok=ok&&triples.some(d=>partyBaseNumber(d)===7);break;
- case 'tripleAny':ok=ok&&triples.length>0;break;
- case 'doubleAny':ok=ok&&doubles.length>0;break;
- case 'three20':ok=ok&&nums.every(n=>n===20);break;
- case 'double16':ok=ok&&doubles.some(d=>partyBaseNumber(d)===16);break;
- case 'score60':ok=ok&&total>=60;break;
- case 'no1':ok=ok&&!nums.includes(1);break;
- case 'score100':ok=ok&&total>=100;break;
- case 'threeDifferent':ok=ok&&new Set(nums).size===3;break;
- case 'sameNumber':{const sectors=darts.filter(d=>!['singleBull','doubleBull','miss'].includes(d.kind)).map(partyBaseNumber);ok=ok&&sectors.length===3&&new Set(sectors).size<3;break;}
- case 'twoTriples':ok=ok&&triples.length>=2;break;
- case 'twoDoubles':ok=ok&&doubles.length>=2;break;
- case 'bull':ok=ok&&bulls.length>0;break;
- case 'doubleBull':ok=ok&&darts.some(d=>d.kind==='singleBull');break;
- case 'score41':ok=ok&&total===41;break;
- case 'score26':ok=ok&&total===26;break;
- case 'score80':ok=ok&&total>=80;break;
- case 'score120':ok=ok&&total>=120;break;
- case 'noMiss':ok=ok&&darts.every(d=>d.kind!=='miss');break;
- case 'allEven':ok=ok&&darts.every(d=>bulls.includes(d)||(partyBaseNumber(d)>0&&partyBaseNumber(d)%2===0));break;
- case 'allOdd':ok=ok&&darts.every(d=>!bulls.includes(d)&&partyBaseNumber(d)>0&&partyBaseNumber(d)%2===1);break;
- case 'sector20or19':ok=ok&&nums.filter(n=>n===19||n===20).length>=2;break;
- case 'triple20or19':ok=ok&&triples.some(d=>[19,20].includes(partyBaseNumber(d)));break;
- case 'double20':ok=ok&&doubles.some(d=>partyBaseNumber(d)===20);break;
- case 'double10':ok=ok&&doubles.some(d=>partyBaseNumber(d)===10);break;
- case 'threeMultipliers':ok=ok&&triples.length+doubles.length===3;break;
- case 'scoreUnder40':ok=ok&&total<40&&darts.every(d=>d.kind!=='miss');break;
- case 'scoreExactly60':ok=ok&&total===60;break;
- case 'scoreExactly100':ok=ok&&total===100;break;
- case 'threeSingles':ok=ok&&darts.every(d=>d.kind==='single');break;
- case 'oneTripleOnly':ok=ok&&triples.length===1;break;
- case 'oneDoubleOnly':ok=ok&&doubles.length===1;break;
- case 'noBull':ok=ok&&bulls.length===0;break;
- case 'score130':ok=ok&&total>=130;break;
- case 'twoBulls':ok=ok&&bulls.length>=2;break;
- case 'threeTriples':ok=ok&&triples.length===3;break;
- default:ok=false;
+ const c=activePartyChallenge,thrown=darts.filter(d=>d.thrown);
+ let ok=darts.length===3&&thrown.length===3;
+ if(c.task)ok=ok&&c.task.test(darts,total);
+ if(c.modifier){
+  if(c.modifier.id==='two-darts')ok=ok&&darts[2].kind==='miss';
+  else if(c.modifier.id==='no-triple')ok=ok&&darts.every(d=>d.kind!=='triple');
+  else if(c.modifier.id==='weak-hand')ok=false;
  }
- const message=ok?c.success:c.fail;
- return {success:ok,message};
+ return {success:!!ok,message:ok?c.success:c.fail};
 }
 function testVoice(){speak('Bienvenue dans Darts Mania. Prépare ton bras, champion.')}
 function showTrophies(){let visits=data.matches.flatMap(m=>m.visits||[]),good=visits.filter(v=>!v.bust),best=good.length?Math.max(...good.map(v=>v.total)):0,low=good.filter(v=>v.total<=25).length,one80=good.filter(v=>v.total===180).length;let arr=[['🏆','Roi du 180',one80+' fois'],['🥴','Roi du 26',good.filter(v=>v.total===26).length+' fois'],['🧱','Roi du presque',low+' volées sous 26'],['🎯','Gros bras',best+' points record']];$('trophies').innerHTML=arr.map(a=>`<div class="tile"><div class="emoji">${a[0]}</div><b>${a[1]}</b><small>${a[2]}</small></div>`).join('')}
