@@ -718,7 +718,7 @@ html,body{overscroll-behavior-y:contain;}
     <label>Score à atteindre</label><select class="field" id="partyTarget"><option value="10" selected>10 points</option><option value="20">20 points</option></select>
     <button class="btn secondary" type="button" onclick="resetPartyScores()">↻ Remettre les scores à zéro</button>
    </details>
-   <div class="party-player-hint">Inscris ici les joueurs de cette partie. Cela ne modifie pas tes profils habituels.</div>
+   <div class="party-player-hint">Coche les profils qui participent à cette soirée. La liste reste synchronisée avec tes joueurs habituels.</div>
   </div>
   <div class="panel party-wheel">
    <div class="party-title">🎯 LA CIBLE</div>
@@ -795,7 +795,7 @@ html,body{overscroll-behavior-y:contain;}
 'use strict';
 const $=id=>document.getElementById(id);
 const FRIEND_ROSTER=['Momo','Chonchon','Chou','Séverine','Lucas','Anto','Morgane','Camille','Pascal','Romain','Alex'];
-const DEFAULTS={players:['Joueur 1','Joueur 2',...FRIEND_ROSTER],matches:[],training:[],partyScores:{},partyChallengePoints:{},partyParticipants:[],partyTarget:10,settings:{voice:'on',speaker:'sarcastic',voiceURI:'',rate:'1.04',scoreVoice:'off',partyAnnouncementMode:'both'}};
+const DEFAULTS={players:['Joueur 1','Joueur 2',...FRIEND_ROSTER],matches:[],training:[],partyScores:{},partyChallengePoints:{},partyParticipants:['Joueur 1','Joueur 2'],partyTarget:10,settings:{voice:'on',speaker:'sarcastic',voiceURI:'',rate:'1.04',scoreVoice:'off',partyAnnouncementMode:'both'}};
 let data=loadData(),match=loadActiveMatch(),setupType='501',setupOrder=[],cricketViewPlayer=0;
 function loadActiveMatch(){try{const raw=localStorage.getItem('dartsManiaActiveMatch');return raw?JSON.parse(raw):null}catch(e){return null}}
 function saveActiveMatch(){try{if(match&&!match.finished)localStorage.setItem('dartsManiaActiveMatch',JSON.stringify(match));else localStorage.removeItem('dartsManiaActiveMatch')}catch(e){toast('Impossible de sauvegarder la partie sur cet appareil.');}}
@@ -1301,7 +1301,7 @@ function savePartySession(){
 function renderPartyResume(){
  const panel=$('partyResumePanel');if(!panel)return;
  let state=null;try{state=JSON.parse(localStorage.getItem('dartsManiaPartySessionV1')||'null');}catch(e){}
- const valid=!!(state&&Number.isFinite(Number(state.number))&&state.challengeLabel&&Array.isArray(state.participants)&&state.participants.length>0);
+ const valid=!!(!activePartyChallenge&&state&&Number.isFinite(Number(state.number))&&state.challengeLabel&&Array.isArray(state.participants)&&state.participants.length>0);
  panel.classList.toggle('hidden',!valid);
  if(valid&&$('partyResumeText'))$('partyResumeText').textContent='Défi : '+state.challengeLabel.replace(/^🎯\\s*/,'')+' · '+(state.completed?.length||0)+' joueur(s) déjà passé(s).';
 }
