@@ -362,6 +362,64 @@ html,body{overscroll-behavior-y:contain;}
  .party-screen .party-play .dartgrid button{min-height:25px;font-size:9px}
 }
 
+
+/* V25 — Mode Soirée mobile : roue, classement puis saisie, menus compacts en dessous */
+@media(max-width:700px){
+ .party-screen .party-banner{padding:4px 6px;margin:0 0 4px;border-radius:10px}
+ .party-screen .party-brand{font-size:14px;letter-spacing:1px}
+ .party-screen .party-heading{font-size:18px;margin:0}
+ .party-screen .party-subtitle{display:none}
+ .party-screen .party-neon-grid{display:flex;flex-direction:column;gap:4px}
+ .party-screen .party-neon-grid>.panel{width:100%;padding:5px 7px;border-radius:8px}
+ .party-screen .party-wheel{order:1}
+ .party-screen .party-leaderboard{order:2}
+ .party-screen .party-play{order:3}
+ .party-screen .party-current{order:4}
+ .party-screen .party-players{order:5}
+ .party-screen .party-title{font-size:10px;line-height:1.1;margin:0 0 2px}
+ .party-screen .party-wheel-wrap{width:min(34vw,126px);height:auto;aspect-ratio:1;margin:1px auto 3px}
+ .party-screen .party-wheel-real{width:100%;height:100%;min-width:0;min-height:0;margin:0;border-width:3px}
+ .party-screen .party-wheel-center{width:25px;height:25px;font-size:12px}
+ .party-screen .party-wheel-pointer{top:-7px;border-left-width:8px;border-right-width:8px;border-top-width:15px}
+ .party-screen .party-spin{width:auto;min-height:25px;padding:3px 14px;font-size:9px}
+ .party-screen .party-leaderboard .party-title{margin-bottom:3px}
+ .party-screen .party-leaderboard #partyScoreBoard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;margin:0}
+ .party-screen .party-leaderboard #partyScoreBoard .historyitem{padding:3px 5px;font-size:9px;line-height:1.1;border-radius:5px}
+ .party-screen .party-play .party-title{margin:0 0 2px}
+ .party-screen .party-play .party-active-player{display:flex;align-items:center;gap:4px;padding:0;font-size:9px;line-height:1.1}
+ .party-screen .party-play .party-active-player strong{font-size:11px}
+ .party-screen .party-play .party-player-select{width:auto;max-width:90px;min-height:23px;padding:2px 5px;font-size:9px}
+ .party-screen .party-play .multiplier-row{margin:2px 0;gap:3px}
+ .party-screen .party-play .multiplier-row button{min-height:23px;padding:2px;font-size:8px}
+ .party-screen .party-play .dartgrid{grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;margin:2px 0}
+ .party-screen .party-play .dartgrid button{min-height:23px;padding:1px;font-size:9px;border-radius:5px}
+ .party-screen .party-play .entry{gap:3px;margin:2px 0}
+ .party-screen .party-play .entry input{min-height:23px;padding:2px;font-size:9px;border-radius:6px}
+ .party-screen .party-play .row.between{margin-top:1px;font-size:9px}
+ .party-screen .party-play .row.between .btn{padding:3px 7px;font-size:9px}
+ .party-screen .party-play .party-auto-note{display:none}
+ .party-screen .party-play #partyValidateButton{min-height:28px;padding:4px 8px;font-size:9px}
+ .party-screen .party-play .row:has(>#partyValidateButton){margin:2px 0 0;padding:0;background:none;border:0;box-shadow:none}
+ .party-screen .party-play .party-next{margin:2px 0 0;padding:2px;font-size:9px;line-height:1.1}
+ .party-screen .party-play .party-next strong{font-size:11px}
+ .party-screen .party-current .party-challenge-menu,.party-screen .party-players .party-menu{margin:0;padding:4px 6px}
+ .party-screen .party-current .party-challenge-menu summary,.party-screen .party-players .party-menu summary{font-size:9px;padding:2px}
+ .party-screen .party-current .party-challenge-menu .party-challenge{min-height:0;margin-top:3px;padding:5px;font-size:9px;line-height:1.2}
+ .party-screen .party-players .party-title{margin-bottom:2px}
+ .party-screen .party-player-hint{display:none}
+ .party-screen .party-players .party-menu label{font-size:9px;margin:4px 0 2px}
+ .party-screen .party-players .party-menu .field{min-height:25px;padding:4px 6px;font-size:10px}
+ .party-screen .party-players .party-menu .btn{padding:5px 8px;font-size:9px}
+}
+@media(max-width:390px){
+ .party-screen .party-wheel-wrap{width:min(32vw,116px)}
+ .party-screen .party-neon-grid{gap:3px}
+ .party-screen .party-neon-grid>.panel{padding:4px 6px}
+ .party-screen .party-play .dartgrid{grid-template-columns:repeat(8,minmax(0,1fr))}
+ .party-screen .party-play .dartgrid button{min-height:21px;font-size:8px}
+ .party-screen .party-leaderboard #partyScoreBoard .historyitem{font-size:8px;padding:3px}
+}
+
 </style></head>
 <body><main class="app">
 <header class="top"><div><div class="brand">DARTS <span>MANIA</span></div><div class="tag">ÇA VA PIQUER !</div></div><div class="avatar" aria-label="Mascotte">🤡</div></header>
