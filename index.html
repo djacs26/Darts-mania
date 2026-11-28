@@ -960,8 +960,8 @@ function addPartyScore(){
  }
  // La voix est isolée du traitement du score : une erreur audio ne peut plus annuler la validation.
  if(announcement){
-  try{speakPartyAnnouncement(announcement);}
-  catch(voiceError){console.warn('Annonce vocale Mode Soirée :',voiceError);}
+  const speechDelay=partyWheelSpinning?4400:0;
+  setTimeout(()=>{try{speakPartyAnnouncement(announcement);}catch(voiceError){console.warn('Annonce vocale Mode Soirée :',voiceError);}},speechDelay);
  }
 }
 function resetPartyScores(){if(!confirm('Remettre à zéro tous les scores du mode entre copains ?'))return;data.partyScores={};data.partyChallengePoints={};activePartyChallenge=null;partyChallengeCompleted=[];partyChallengeDeck=[];persist();renderPartyScores();clearPartyDarts();toast('Compteurs remis à zéro.');}
