@@ -237,7 +237,8 @@ html,body{overscroll-behavior-y:contain;}
     <div class="entry"><input class="field" id="pd1" type="text" inputmode="text" maxlength="4" placeholder="Flèche 1"><input class="field" id="pd2" type="text" inputmode="text" maxlength="4" placeholder="Flèche 2"><input class="field" id="pd3" type="text" inputmode="text" maxlength="4" placeholder="Flèche 3"></div>
     <div class="row between"><strong id="partyCurrentScore">0 / 3</strong><button class="btn secondary" onclick="clearPartyDarts()">Effacer</button></div>
    </div>
-   <div class="party-auto-note">✓ Validation automatique après la 3e fléchette</div>
+   <div class="party-auto-note">Après les trois fléchettes, appuie sur VALIDER LA VOLÉE pour passer au joueur suivant.</div>
+   <div class="row"><button class="btn gold" type="button" id="partyValidateButton" onclick="addPartyScore()" disabled>✓ VALIDER LA VOLÉE</button></div>
    <div class="row" id="partyVoiceRow" style="display:none;margin-top:10px"><button class="btn gold" type="button" id="partyVoiceButton" onclick="startScoreVoice('party')">🎙️ Dicter les 3 fléchettes</button><span class="footnote" id="partyVoiceStatus">Option vocale activée</span></div>
    <div id="partyScoreNotice" class="notice hidden"></div>
    <div class="party-next">»» JOUEUR SUIVANT : <strong id="partyNextName">—</strong> ««</div>
@@ -830,7 +831,7 @@ function renderPartyScores(){
  const participants=getPartyParticipants(),list=$('partyParticipantList');
  if($('partyPlayerCount'))$('partyPlayerCount').textContent=participants.length;
  if(list){list.innerHTML=participants.map(n=>'<div class="player" style="display:flex;align-items:center;gap:8px"><span class="name">'+esc(n)+'</span><button class="btn secondary" type="button" style="padding:6px 9px" onclick="removePartyParticipant(\''+esc(n).replace(/'/g,"&#39;")+'\')" '+(activePartyChallenge?'disabled':'')+'>Retirer</button></div>').join('')||'<p class="muted">Aucun joueur inscrit pour cette partie.</p>'}
- const select=$('partyPlayer');if(!select)return;const current=select.value;select.innerHTML=participants.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');if(participants.includes(current))select.value=current;
+ const select=$('partyPlayer');if(!select)return;const current=select.value;select.innerHTML=participants.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');if(participants.includes(current))select.value=current;select.disabled=!!activePartyChallenge;
  updatePartyTurnLabels();
  const target=Number(data.partyTarget)||10;if($('partyTarget'))$('partyTarget').value=String(target);
  const scores=data.partyChallengePoints||{};const rows=participants.map(n=>({name:n,total:Number(scores[n])||0})).sort((a,b)=>b.total-a.total);
@@ -842,24 +843,13 @@ let partyMultiplier='S';
 function choosePartyMultiplier(mult){partyMultiplier=mult;document.querySelectorAll('#partyMultipliers button').forEach(b=>b.classList.toggle('active',b.dataset.mult===mult))}
 function partyQuickFill(v){const ids=['pd1','pd2','pd3'];let i=ids.findIndex(id=>!$(id).value);if(i<0)return toast('Les trois fléchettes sont déjà saisies.');const field=$(ids[i]);field.value=v;field.dispatchEvent(new Event('input',{bubbles:true}));updatePartyCurrent();}
 function partyFillNumber(n){let v=n===25?'SB':n===50?'DB':n===0?'MISS':(partyMultiplier==='S'?'':partyMultiplier)+n;partyQuickFill(v);choosePartyMultiplier('S')}
-function updatePartyCurrent(){const vals=['pd1','pd2','pd3'].map(id=>parseDart($(id).value));const count=vals.filter(d=>d&&d.thrown).length;$('partyCurrentScore').textContent=count+' / 3 fléchettes saisies';}
-function clearPartyDarts(){clearTimeout(autoPartyTimer);['pd1','pd2','pd3'].forEach(id=>$(id).value='');choosePartyMultiplier('S');$('partyCurrentScore').textContent='0 / 3 fléchettes saisies';partySubmissionLock=false}
+function updatePartyCurrent(){const vals=['pd1','pd2','pd3'].map(id=>parseDart($(id).value));const count=vals.filter(d=>d&&d.thrown).length;$('partyCurrentScore').textContent=count+' / 3 fléchettes saisies';const button=$('partyValidateButton');if(button)button.disabled=!(count===3&&vals.every(d=>d&&d.thrown)&&!!activePartyChallenge&&!partySubmissionLock);}
+function clearPartyDarts(){clearTimeout(autoPartyTimer);['pd1','pd2','pd3'].forEach(id=>$(id).value='');choosePartyMultiplier('S');$('partyCurrentScore').textContent='0 / 3 fléchettes saisies';const button=$('partyValidateButton');if(button)button.disabled=true;partySubmissionLock=false}
 let autoPartyTimer=null,partySubmissionLock=false;
-function schedulePartyAutoValidation(){
- clearTimeout(autoPartyTimer);
- autoPartyTimer=setTimeout(()=>{
-  if(partySubmissionLock||!activePartyChallenge)return;
-  const entered=['pd1','pd2','pd3'].map(id=>parseDart($(id).value));
-  if(entered.length===3&&entered.every(d=>d&&d.thrown))addPartyScore();
- },450);
-}
-['pd1','pd2','pd3'].forEach(id=>$(id).addEventListener('input',()=>{
- updatePartyCurrent();
- schedulePartyAutoValidation();
-}));
+['pd1','pd2','pd3'].forEach(id=>$(id).addEventListener('input',updatePartyCurrent));
 let partySpeechQueue=[],partySpeechPlaying=false;
 function speakPartyAnnouncement(text){
- if(!('speechSynthesis' in window))return;
+ if(!('speechSynthesis' in window)){toast('La synthèse vocale n’est pas disponible dans ce navigateur.');return;}
  partySpeechQueue.push(String(text));
  if(partySpeechPlaying)return;
  const playNext=()=>{
@@ -884,7 +874,7 @@ function speakPartyAnnouncement(text){
   };
   utterance.onend=finish;
   utterance.onerror=finish;
-  try{synth.speak(utterance)}catch(e){finish()}
+  try{synth.resume();synth.speak(utterance)}catch(e){finish()}
  };
  playNext();
 }
@@ -921,12 +911,14 @@ function addPartyScore(){
   ['pd1','pd2','pd3'].forEach(id=>$(id).value='');
   choosePartyMultiplier('S');
   $('partyCurrentScore').textContent='0 / 3 fléchettes saisies';
+  const validateButton=$('partyValidateButton');if(validateButton)validateButton.disabled=true;
   persist();
   renderPartyScores();
   if(winnerName){
    activePartyChallenge=null;
    partyChallengeCompleted=[];
    partyChallengeDeck=[];
+   renderPartyScores();
    $('partyScoreNotice').textContent=scoreText+' '+comment+' '+winnerName+' remporte la partie !';
    $('partyScoreNotice').classList.remove('hidden');
    speakPartyAnnouncement(scoreText+' '+challengeComment+' '+comment+' '+winnerName+' remporte la partie !');
@@ -961,7 +953,7 @@ function addPartyScore(){
   partySubmissionLock=false;
  }
 }
-function resetPartyScores(){if(!confirm('Remettre à zéro tous les scores du mode entre copains ?'))return;data.partyScores={};data.partyChallengePoints={};activePartyChallenge=null;partyChallengeCompleted=[];partyChallengeDeck=[];persist();renderPartyScores();toast('Compteurs remis à zéro.');}
+function resetPartyScores(){if(!confirm('Remettre à zéro tous les scores du mode entre copains ?'))return;data.partyScores={};data.partyChallengePoints={};activePartyChallenge=null;partyChallengeCompleted=[];partyChallengeDeck=[];persist();renderPartyScores();clearPartyDarts();toast('Compteurs remis à zéro.');}
 function renderAll(){renderPlayers();renderStats();showTrophies();renderResumePanel();renderPartyScores();$('scoreVoiceRow').style.display=data.settings.scoreVoice==='on'?'flex':'none';$('partyVoiceRow').style.display=data.settings.scoreVoice==='on'?'flex':'none';$('scoreVoiceSetting').value=data.settings.scoreVoice||'off';$('voiceSetting').value=data.settings.voice;$('speakerSetting').value=data.settings.speaker;$('voiceRate').value=data.settings.rate;renderVoiceChoices()}
 function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='darts-mania-sauvegarde.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Sauvegarde exportée.')}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.players)||!Array.isArray(x.matches))throw Error();data={...DEFAULTS,...x,settings:{...DEFAULTS.settings,...(x.settings||{})}};persist();toast('Sauvegarde restaurée.')}catch(err){toast('Fichier de sauvegarde invalide.')}};r.readAsText(f)}
