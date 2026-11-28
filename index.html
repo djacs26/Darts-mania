@@ -420,6 +420,24 @@ html,body{overscroll-behavior-y:contain;}
  .party-screen .party-leaderboard #partyScoreBoard .historyitem{font-size:8px;padding:3px}
 }
 
+
+/* Ajustement mobile Mode Soirée : roue en premier, saisie des scores juste dessous, classement en dernier */
+@media(max-width:700px){
+ .party-screen .party-neon-grid{display:flex;flex-direction:column;gap:7px}
+ .party-screen .party-wheel{order:1}
+ .party-screen .party-play{order:2}
+ .party-screen .party-current{order:3}
+ .party-screen .party-players{order:4}
+ .party-screen .party-leaderboard{order:5}
+ .party-screen .party-wheel-real{width:228px;height:228px;min-width:228px;min-height:228px}
+ .party-screen .party-wheel-wrap{margin:5px auto 8px}
+ .party-screen .party-title{margin-bottom:5px}
+ .party-screen .party-play .entry input{font-size:18px}
+}
+@media(max-width:390px){
+ .party-screen .party-wheel-real{width:218px;height:218px;min-width:218px;min-height:218px}
+}
+
 </style></head>
 <body><main class="app">
 <header class="top"><div><div class="brand">DARTS <span>MANIA</span></div><div class="tag">ÇA VA PIQUER !</div></div><div class="avatar" aria-label="Mascotte">🤡</div></header>
