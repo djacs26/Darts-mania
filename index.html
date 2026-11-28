@@ -168,6 +168,25 @@ html,body{overscroll-behavior-y:contain;}
 .party-target-number.inner-bull-number{color:#fff;background:#d71920;border:1px solid #fff;border-radius:50%;font-size:7px;width:13px;padding:2px 0}
 .party-screen .party-wheel-center{background:#b51f2c;border-color:#f5e6cf}
 @media(max-width:700px){.party-target-number{font-size:9px;width:16px}}
+
+/* Mode Soirée : scores immédiatement sous la cible et validation toujours accessible */
+.party-screen .party-score-under-wheel{width:100%;margin:10px auto 0;padding:9px 10px 7px;border:1px solid #65409a;border-radius:13px;background:#130d28cc;text-align:left}
+.party-screen .party-score-under-wheel .party-score-title{margin:0 0 7px;text-align:center}
+.party-screen .party-score-under-wheel #partyScoreBoard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0}
+.party-screen .party-score-under-wheel #partyScoreBoard .historyitem{padding:6px 8px;margin:0;min-width:0;font-size:11px;gap:5px}
+.party-screen .party-score-under-wheel #partyScoreBoard .historyitem span{overflow-wrap:anywhere}
+.party-screen .party-score-under-wheel #partyScoreBoard .historyitem b{white-space:nowrap}
+.party-screen .party-play #partyValidateButton{width:100%;min-height:48px}
+.party-screen .party-play .row:has(>#partyValidateButton){position:sticky;bottom:70px;z-index:8;margin:9px -5px 0;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#160d35e8,#160d35 35%);border-top:1px solid #773bff;border-radius:12px;box-shadow:0 -5px 16px #08051dcc}
+@media(max-width:700px){
+ .party-screen .party-score-under-wheel{margin-top:7px;padding:7px}
+ .party-screen .party-score-under-wheel #partyScoreBoard{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .party-screen .party-score-under-wheel #partyScoreBoard .historyitem{font-size:10px;padding:6px}
+ .party-screen .party-play .row:has(>#partyValidateButton){bottom:66px}
+}
+@media(max-width:390px){
+ .party-screen .party-score-under-wheel #partyScoreBoard{grid-template-columns:1fr}
+}
 </style></head>
 <body><main class="app">
 <header class="top"><div><div class="brand">DARTS <span>MANIA</span></div><div class="tag">ÇA VA PIQUER !</div></div><div class="avatar" aria-label="Mascotte">🤡</div></header>
@@ -247,10 +266,12 @@ html,body{overscroll-behavior-y:contain;}
    <div class="party-title">🎡 LA ROUE DES DÉFIS</div>
    <div class="party-wheel-wrap"><div class="party-wheel-pointer" aria-hidden="true"></div><div class="party-wheel-art party-wheel-real" id="partyWheel" aria-label="Cible de fléchettes : secteurs 1 à 20, bull 25 et bullseye 50"><div class="party-target-labels" id="partyTargetLabels"></div><div class="party-target-rings" aria-hidden="true"></div><div class="party-wheel-center">🎯</div></div></div>
    <button class="btn gold party-spin" onclick="spinChallenge()">🎡 LANCER LA ROUE</button>
+   <div class="party-score-under-wheel">
+    <div class="party-title party-score-title">📊 TABLEAU DES SCORES</div>
+    <div id="partyScoreBoard" class="history section">Aucun score enregistré pour le moment.</div>
+   </div>
   </div>
   <div class="panel party-current">
-   <div class="party-title party-score-title">📊 TABLEAU DES SCORES</div>
-   <div id="partyScoreBoard" class="history section">Aucun score enregistré pour le moment.</div>
    <div class="party-title">🏆 DÉFI EN COURS</div>
    <div id="challenge" class="party-challenge notice">Lance la roue pour découvrir ton défi !</div>
   </div>
