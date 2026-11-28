@@ -830,13 +830,14 @@ function setPartyPlayerCount(value){
  const wanted=Math.max(1,Math.min(8,Number(value)||1));
  const participants=getPartyParticipants().slice();
  while(participants.length>wanted)participants.pop();
- while(participants.length<wanted){let n='Joueur '+(participants.length+1),suffix=2;while(participants.includes(n)){n='Joueur '+(participants.length+1)+' ('+suffix+++')'}participants.push(n)}
+ while(participants.length<wanted){let n='Joueur '+(participants.length+1),suffix=2;while(participants.includes(n)){n='Joueur '+(participants.length+1)+' ('+suffix+')';suffix++}participants.push(n)}
  data.partyParticipants=participants;data.partyChallengePoints=data.partyChallengePoints||{};
  participants.forEach(n=>{if(!Number.isFinite(Number(data.partyChallengePoints[n])))data.partyChallengePoints[n]=0});
  partyChallengeCompleted=[];persist();
 }
 function removePartyParticipant(name){
  if(activePartyChallenge)return toast('Termine le défi en cours avant de modifier les joueurs.');
+ if(getPartyParticipants().length<=1)return toast('Garde au moins un joueur : le Mode Soirée fonctionne aussi en solo.');
  data.partyParticipants=getPartyParticipants().filter(n=>n!==name);partyChallengeCompleted=[];if(data.partyPlayer===name)delete data.partyPlayer;persist();
 }
 function renderPartyScores(){
