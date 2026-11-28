@@ -188,25 +188,37 @@ html,body{overscroll-behavior-y:contain;}
  .party-screen .party-score-under-wheel #partyScoreBoard{grid-template-columns:1fr}
 }
 
-/* Mode Soirée mobile : roue et saisie des points empilées, joueurs en bas */
+/* Mode Soirée mobile : roue et saisie côte à côte pour limiter le défilement */
 @media(max-width:700px){
- .party-screen .party-neon-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
- .party-screen .party-wheel{grid-column:1;grid-row:1}
- .party-screen .party-current{grid-column:1;grid-row:2}
- .party-screen .party-play{grid-column:1;grid-row:3}
- .party-screen .party-players{grid-column:1;grid-row:4}
- .party-screen .party-neon-grid>.panel{padding:10px}
- .party-screen .party-wheel-real{width:min(62vw,205px);height:min(62vw,205px);min-width:0;min-height:0;margin:7px auto 10px}
- .party-screen .party-score-under-wheel{margin-top:8px}
- .party-screen #partyScoreBoard{grid-template-columns:repeat(2,minmax(0,1fr));max-height:120px}
- .party-screen .party-play .dartgrid{grid-template-columns:repeat(8,minmax(0,1fr))}
+ .party-screen .party-neon-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:start}
+ .party-screen .party-current{grid-column:1/-1;grid-row:1}
+ .party-screen .party-wheel{grid-column:1;grid-row:2;min-width:0}
+ .party-screen .party-play{grid-column:2;grid-row:2;min-width:0}
+ .party-screen .party-players{grid-column:1/-1;grid-row:3}
+ .party-screen .party-neon-grid>.panel{padding:7px;border-radius:12px}
+ .party-screen .party-current .party-challenge{min-height:48px;padding:5px;font-size:11px}
+ .party-screen .party-wheel-real{width:min(100%,142px);height:auto;aspect-ratio:1;min-width:0;min-height:0;margin:5px auto 8px}
+ .party-screen .party-title{font-size:10px;margin-bottom:5px}
+ .party-screen .party-spin{font-size:10px;min-height:34px;padding:5px 3px}
+ .party-screen .party-score-under-wheel{margin-top:6px}
+ .party-screen #partyScoreBoard{grid-template-columns:1fr;gap:3px;max-height:105px;overflow:auto}
+ .party-screen #partyScoreBoard .historyitem{padding:4px;font-size:9px}
+ .party-screen .party-play .dartgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .party-screen .party-play .dartgrid button{min-height:32px;font-size:11px}
+ .party-screen .party-play .multiplier-row button{font-size:10px;padding:3px}
+ .party-screen .party-active-player{font-size:10px;gap:3px}
+ .party-screen .party-active-player strong{font-size:14px}
+ .party-screen .party-player-select{max-width:90px;font-size:10px}
+ .party-screen .party-play .entry{gap:3px}
+ .party-screen .party-play .entry input{font-size:11px;min-height:31px}
  .party-screen .party-players .party-menu{margin-top:5px}
 }
 @media(max-width:390px){
- .party-screen .party-wheel-real{width:min(58vw,185px);height:min(58vw,185px)}
- .party-screen .party-neon-grid{gap:7px}
- .party-screen .party-neon-grid>.panel{padding:8px}
- .party-screen #partyScoreBoard{max-height:105px}
+ .party-screen .party-neon-grid{gap:4px}
+ .party-screen .party-neon-grid>.panel{padding:5px}
+ .party-screen .party-wheel-real{width:min(100%,128px)}
+ .party-screen .party-play .dartgrid button{min-height:29px;font-size:10px}
+ .party-screen .party-current .party-challenge{font-size:10px}
 }
 
 </style></head>
