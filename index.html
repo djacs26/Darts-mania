@@ -849,34 +849,10 @@ let autoPartyTimer=null,partySubmissionLock=false;
 ['pd1','pd2','pd3'].forEach(id=>$(id).addEventListener('input',updatePartyCurrent));
 let partySpeechQueue=[],partySpeechPlaying=false;
 function speakPartyAnnouncement(text){
- if(!('speechSynthesis' in window)){toast('La synthèse vocale n’est pas disponible dans ce navigateur.');return;}
- partySpeechQueue.push(String(text));
- if(partySpeechPlaying)return;
- const playNext=()=>{
-  if(!partySpeechQueue.length){partySpeechPlaying=false;return;}
-  partySpeechPlaying=true;
-  const synth=window.speechSynthesis;
-  const message=partySpeechQueue.shift();
-  const voices=availableFrenchVoices();
-  const selected=voices.find(v=>v.voiceURI===data.settings.voiceURI);
-  const voice=selected||voices.find(v=>String(v.lang||'').toLowerCase()==='fr-fr')||voices.find(v=>String(v.lang||'').toLowerCase().startsWith('fr'))||voices[0];
-  const style=data.settings.speaker||'sarcastic';
-  const utterance=new SpeechSynthesisUtterance(message);
-  utterance.lang='fr-FR';
-  utterance.rate=Number(data.settings.rate||1.04);
-  utterance.pitch=style==='stadium'?0.94:style==='funny'?1.2:style==='sarcastic'?1.12:1.05;
-  utterance.volume=1;
-  if(voice)utterance.voice=voice;
-  const finish=()=>{
-   if(!partySpeechPlaying)return;
-   partySpeechPlaying=false;
-   window.setTimeout(playNext,80);
-  };
-  utterance.onend=finish;
-  utterance.onerror=finish;
-  try{synth.resume();synth.speak(utterance)}catch(e){finish()}
- };
- playNext();
+ // Même moteur vocal que le 501 : mêmes réglages, même voix, même gestion navigateur.
+ // Une annonce complète par action évite une file d'attente qui peut rester bloquée sur Android.
+ if(!text)return;
+ speak(String(text),String(text));
 }
 function addPartyScore(){
  if(partySubmissionLock)return;
