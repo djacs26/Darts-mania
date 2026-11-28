@@ -440,6 +440,33 @@ html,body{overscroll-behavior-y:contain;}
  .party-screen .party-wheel-real{width:218px;height:218px;min-width:218px;min-height:218px}
 }
 
+
+/* Correction definitive du centrage de la cible en Mode Soirée mobile :
+   le diamètre minimum de la cible ne doit jamais dépasser son conteneur. */
+@media(max-width:700px){
+ .party-screen .party-wheel{width:100%;min-width:0;box-sizing:border-box}
+ .party-screen .party-wheel-wrap{
+  width:min(100%,218px)!important;
+  height:auto!important;
+  aspect-ratio:1/1;
+  flex:0 0 auto;
+  align-self:center;
+  margin:5px auto 8px!important;
+  box-sizing:border-box;
+ }
+ .party-screen .party-wheel-real{
+  display:block;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  margin:0!important;
+  box-sizing:border-box;
+ }
+}
+
 </style></head>
 <body><main class="app">
 <header class="top"><div><div class="brand">DARTS <span>MANIA</span></div><div class="tag">ÇA VA PIQUER !</div></div><div class="avatar" aria-label="Mascotte">🤡</div></header>
