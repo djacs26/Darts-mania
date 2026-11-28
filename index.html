@@ -228,7 +228,7 @@ html,body{overscroll-behavior-y:contain;}
 .party-screen .party-brand{font-family:Georgia,serif;font-style:normal;letter-spacing:1.5px;color:#ffe0a1;text-shadow:0 2px 3px #000}
 .party-screen .party-heading{font-family:Georgia,serif;font-style:normal;color:#ffe0a1;text-shadow:0 2px 4px #000;margin:0}
 .party-screen .party-subtitle{color:#e4c59c}
-.party-screen .party-neon-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"wheel board" "challenge play" "players players";gap:9px;align-items:stretch}
+.party-screen .party-neon-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"wheel play" "challenge board" "players players";gap:9px;align-items:stretch}
 .party-screen .party-wheel{grid-area:wheel}
 .party-screen .party-leaderboard{grid-area:board}
 .party-screen .party-current{grid-area:challenge}
@@ -263,7 +263,7 @@ html,body{overscroll-behavior-y:contain;}
  .party-screen .party-brand{font-size:19px}
  .party-screen .party-heading{font-size:25px}
  .party-screen .party-subtitle{font-size:10px}
- .party-screen .party-neon-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"wheel board" "challenge play" "players players";gap:6px}
+ .party-screen .party-neon-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"wheel play" "challenge board" "players players";gap:6px}
  .party-screen .party-neon-grid>.panel{padding:7px;border-radius:7px}
  .party-screen .party-wheel-wrap{width:min(100%, min(39vw,170px));margin:5px auto 7px}
  .party-screen .party-title{font-size:10px;margin-bottom:6px}
@@ -287,6 +287,21 @@ html,body{overscroll-behavior-y:contain;}
  .party-screen .party-wheel-wrap{width:min(100%,36vw)}
  .party-screen .party-leaderboard #partyScoreBoard .historyitem{font-size:9px;padding:6px 4px}
  .party-screen .party-current .party-challenge{font-size:11px;min-height:70px}
+}
+
+
+/* Ajustement demandé : saisie à côté de la cible, classement sous la cible ; défi repliable */
+.party-screen .party-challenge-menu{height:100%;background:linear-gradient(145deg,#24170e,#100d09);border:1px solid #80572e;border-radius:6px;padding:9px}
+.party-screen .party-challenge-menu summary{cursor:pointer;list-style:none;text-align:center;font-family:Georgia,serif;font-weight:900;color:#ffdc9b;font-size:12px;padding:5px}
+.party-screen .party-challenge-menu summary::-webkit-details-marker{display:none}
+.party-screen .party-challenge-menu summary:after{content:" ＋";color:#e6a64f}
+.party-screen .party-challenge-menu[open] summary:after{content:" −"}
+.party-screen .party-challenge-menu .party-challenge{margin-top:8px;min-height:65px}
+.party-screen .party-current .party-title{display:none}
+@media(max-width:700px){
+ .party-screen .party-challenge-menu{padding:6px}
+ .party-screen .party-challenge-menu summary{font-size:10px;padding:4px 1px}
+ .party-screen .party-challenge-menu .party-challenge{font-size:11px;min-height:50px;padding:6px;margin-top:5px}
 }
 
 </style></head>
@@ -374,8 +389,10 @@ html,body{overscroll-behavior-y:contain;}
    <div id="partyScoreBoard" class="history section">Aucun score enregistré pour le moment.</div>
   </div>
   <div class="panel party-current">
-   <div class="party-title">🏆 DÉFI EN COURS</div>
-   <div id="challenge" class="party-challenge notice">Lance la roue pour découvrir ton défi !</div>
+   <details class="party-challenge-menu">
+    <summary>🏆 DÉFI EN COURS — Voir la description</summary>
+    <div id="challenge" class="party-challenge notice">Lance la roue pour découvrir ton défi !</div>
+   </details>
   </div>
   <div class="panel party-play">
    <div class="party-title">🎯 À TOI DE JOUER</div>
