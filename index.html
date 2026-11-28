@@ -858,9 +858,10 @@ function addPartyScore(){
  if(partySubmissionLock)return;
  if(!activePartyChallenge)return toast('Fais d’abord tourner la roue pour obtenir un défi.');
  const participants=getPartyParticipants();
- const name=$('partyPlayer').value;
+ if(participants.length<2)return toast('Inscris au moins deux joueurs dans le menu des participants.');
  const expectedPlayer=participants.find(n=>!partyChallengeCompleted.includes(n));
  if(!expectedPlayer)return toast('Tous les joueurs ont déjà joué ce défi.');
+ const name=$('partyPlayer').value;
  if(name!==expectedPlayer){
   $('partyPlayer').value=expectedPlayer;
   updatePartyTurnLabels();
@@ -887,20 +888,21 @@ function addPartyScore(){
   ['pd1','pd2','pd3'].forEach(id=>$(id).value='');
   choosePartyMultiplier('S');
   $('partyCurrentScore').textContent='0 / 3 fléchettes saisies';
-  const validateButton=$('partyValidateButton');if(validateButton)validateButton.disabled=true;
+  const validateButton=$('partyValidateButton');
+  if(validateButton)validateButton.disabled=true;
   persist();
   renderPartyScores();
   if(winnerName){
    activePartyChallenge=null;
    partyChallengeCompleted=[];
    partyChallengeDeck=[];
-   renderPartyScores();
    $('partyScoreNotice').textContent=scoreText+' '+comment+' '+winnerName+' remporte la partie !';
    $('partyScoreNotice').classList.remove('hidden');
-   speakPartyAnnouncement(scoreText+' '+challengeComment+' '+comment+' '+winnerName+' remporte la partie !');
+   speak(scoreText+' '+challengeComment+' '+comment+' '+winnerName+' remporte la partie !',scoreText+' '+challengeComment+' '+comment+' '+winnerName+' remporte la partie !');
    return;
   }
   if(roundFinished){
+   // Tous les joueurs ont joué : on ferme ce défi et on en tire un nouveau.
    activePartyChallenge=null;
    partyChallengeCompleted=[];
    const firstPlayer=participants[0];
@@ -908,25 +910,31 @@ function addPartyScore(){
    updatePartyTurnLabels();
    spinChallenge(true);
    if(activePartyChallenge){
-    const nextChallenge=activePartyChallenge.label;
-    $('partyScoreNotice').textContent=scoreText+' '+comment+' Nouveau défi : '+nextChallenge+' '+firstPlayer+' commence.';
+    const announcement=scoreText+' '+challengeComment+' '+comment+' Tout le monde a joué. Nouveau défi : '+activePartyChallenge.label+' '+firstPlayer+', tu commences !';
+    $('partyScoreNotice').textContent=announcement;
     $('partyScoreNotice').classList.remove('hidden');
-    speakPartyAnnouncement(scoreText+' '+challengeComment+' '+comment+' Tout le monde a joué. Nouveau défi : '+nextChallenge+' '+firstPlayer+', tu commences !');
+    speak(announcement,announcement);
    }else{
-    $('partyScoreNotice').textContent=scoreText+' '+comment+' '+(firstPlayer||'')+' : la partie est terminée.';
+    const announcement=scoreText+' '+challengeComment+' '+comment+' La partie est terminée.';
+    $('partyScoreNotice').textContent=announcement;
     $('partyScoreNotice').classList.remove('hidden');
-    speakPartyAnnouncement(scoreText+' '+challengeComment+' '+comment+' La partie est terminée.');
+    speak(announcement,announcement);
    }
   }else{
    const nextPlayer=participants.find(n=>!partyChallengeCompleted.includes(n));
    $('partyPlayer').value=nextPlayer;
    updatePartyTurnLabels();
-   $('partyScoreNotice').textContent=scoreText+' '+comment+' À toi, '+nextPlayer+' !';
+   const announcement=scoreText+' '+challengeComment+' '+comment+' À toi, '+nextPlayer+', tu commences !';
+   $('partyScoreNotice').textContent=announcement;
    $('partyScoreNotice').classList.remove('hidden');
-   speakPartyAnnouncement(scoreText+' '+challengeComment+' '+comment+' À toi, '+nextPlayer+', tu commences !');
+   speak(announcement,announcement);
   }
+ }catch(error){
+  console.error('Erreur Mode Soirée :',error);
+  toast('Une erreur est survenue pendant la validation. Réessaie.');
  }finally{
   partySubmissionLock=false;
+  updatePartyCurrent();
  }
 }
 function resetPartyScores(){if(!confirm('Remettre à zéro tous les scores du mode entre copains ?'))return;data.partyScores={};data.partyChallengePoints={};activePartyChallenge=null;partyChallengeCompleted=[];partyChallengeDeck=[];persist();renderPartyScores();clearPartyDarts();toast('Compteurs remis à zéro.');}
