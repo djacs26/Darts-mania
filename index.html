@@ -424,7 +424,9 @@ html,body{overscroll-behavior-y:contain;}
 /* Ajustement mobile Mode Soirée : roue en premier, saisie des scores juste dessous, classement en dernier */
 @media(max-width:700px){
  .party-screen .party-neon-grid{display:flex;flex-direction:column;gap:7px}
- .party-screen .party-wheel{order:1}
+ .party-screen .party-wheel{order:1;display:flex;flex-direction:column;align-items:center;text-align:center}
+ .party-screen .party-wheel-wrap{position:relative;left:auto;right:auto;transform:none;align-self:center;margin-left:auto!important;margin-right:auto!important}
+ .party-screen .party-wheel .party-title,.party-screen .party-wheel .party-spin{align-self:center}
  .party-screen .party-play{order:2}
  .party-screen .party-current{order:3}
  .party-screen .party-players{order:4}
