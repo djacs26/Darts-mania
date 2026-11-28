@@ -883,7 +883,8 @@ function addPartyScore(){
   const comment=total===26?'26, la Drôme !':total<=25?'Ah, on va passer à la règle des 6 flèches !':result.success
    ?pickFresh(['Bien joué ! Belle précision !','Propre, celle-là !','Ça, c’est fait ! Joli coup !','Magnifique, tu as assuré !'])
    :pickFresh(['Dommage, on fera mieux !','Pas cette fois, on remet ça.','La cible a résisté !','Raté, mais on ne lâche rien !']);
-  const challengeComment=result.message||(result.success?'Défi réussi !':'Défi raté.');
+  const challengeComment=result.message|| (result.success?'Défi réussi !':'Défi raté.');
+  const cleanChallengeComment=challengeComment.replace(/défi raté[.!]?/ig,'').replace(/\s+/g,' ').trim();
   const scoreText=name+' : '+total+' points.';
   clearTimeout(autoPartyTimer);
   ['pd1','pd2','pd3'].forEach(id=>$(id).value='');
@@ -895,7 +896,7 @@ function addPartyScore(){
    activePartyChallenge=null;
    partyChallengeCompleted=[];
    partyChallengeDeck=[];
-   announcement=scoreText+' '+challengeComment+' '+comment+' '+winnerName+' remporte la partie !';
+   announcement=scoreText+' '+(cleanChallengeComment||challengeComment)+' '+comment+' '+winnerName+' remporte la partie !';
    $('partyScoreNotice').textContent=announcement;
    $('partyScoreNotice').classList.remove('hidden');
    renderPartyScores();
@@ -907,9 +908,9 @@ function addPartyScore(){
    updatePartyTurnLabels();
    spinChallenge(true);
    if(activePartyChallenge){
-    announcement=scoreText+' '+challengeComment+' '+comment+' Tout le monde a joué. Nouveau défi : '+activePartyChallenge.label+' '+firstPlayer+', tu commences !';
+    announcement=scoreText+' '+(cleanChallengeComment||challengeComment)+' '+comment+' Tout le monde a joué. Nouveau défi : '+activePartyChallenge.label+' '+firstPlayer+', tu commences !';
    }else{
-    announcement=scoreText+' '+challengeComment+' '+comment+' La partie est terminée.';
+    announcement=scoreText+' '+(cleanChallengeComment||challengeComment)+' '+comment+' La partie est terminée.';
    }
    $('partyScoreNotice').textContent=announcement;
    $('partyScoreNotice').classList.remove('hidden');
@@ -917,7 +918,7 @@ function addPartyScore(){
    const nextPlayer=participants.find(n=>!partyChallengeCompleted.includes(n));
    $('partyPlayer').value=nextPlayer;
    updatePartyTurnLabels();
-   announcement=scoreText+' '+challengeComment+' '+comment+' À toi, '+nextPlayer+', tu commences !';
+   announcement=scoreText+' '+(cleanChallengeComment||challengeComment)+' '+comment+' À toi, '+nextPlayer+', tu commences !';
    $('partyScoreNotice').textContent=announcement;
    $('partyScoreNotice').classList.remove('hidden');
   }
