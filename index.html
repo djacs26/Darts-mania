@@ -61,6 +61,7 @@ html,body{overscroll-behavior-y:contain;}
 @media(max-width:700px){.party-neon .party-neon-grid{grid-template-columns:1fr 1fr}.party-neon .party-players{grid-column:1;grid-row:1}.party-neon .party-current{grid-column:2;grid-row:1}.party-neon .party-wheel{grid-column:1/-1;grid-row:2}.party-neon .party-play{grid-column:1/-1;grid-row:3}.party-neon .party-wheel-art{width:min(58vw,220px);height:min(58vw,220px)}}
 @media(max-width:390px){.party-neon .party-neon-grid{grid-template-columns:1fr}.party-neon .party-players,.party-neon .party-current,.party-neon .party-wheel,.party-neon .party-play{grid-column:1;grid-row:auto}.party-neon .party-neon-grid>.panel{padding:12px}}
 
+.party-resume{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 14px;padding:12px;border:1px solid #31ff55;background:linear-gradient(110deg,#132e29,#1d1830);box-shadow:0 0 12px #31ff5533}.party-resume strong{display:block;color:#31ff55;font-size:13px}.party-resume small{display:block;color:#ddd;margin-top:4px;font-size:11px}.party-resume .btn{flex-shrink:0;padding:10px 12px;font-size:12px}@media(max-width:430px){.party-resume{align-items:stretch;flex-direction:column}.party-resume .btn{width:100%}}
 .party-announcement-control{margin:8px 0 10px;padding:9px 10px;border:1px solid #6842a0;border-radius:12px;background:#17102b}
 .party-announcement-control label{margin:0 0 6px;color:#d8b7ff;font-size:11px;font-weight:950;letter-spacing:.6px}
 .party-announcement-control .field{min-height:42px;font-weight:850;border-color:#8054bb;background:#100d1b}
@@ -707,6 +708,7 @@ html,body{overscroll-behavior-y:contain;}
 
 <section id="party" class="view party-neon party-screen">
  <div class="party-banner"><div class="party-brand">🎯 DARTS MANIA</div><div class="party-heading">MODE SOIRÉE 🍻</div><div class="party-subtitle">Défis, fun et bonne humeur entre copains !</div></div>
+ <div id="partyResumePanel" class="party-resume panel hidden"><div><strong>🎮 UNE PARTIE EST EN COURS</strong><small id="partyResumeText">Ta partie est sauvegardée.</small></div><button class="btn gold" type="button" onclick="resumePartySession()">▶ REPRENDRE LA PARTIE</button></div>
  <div class="party-neon-grid">
   <div class="panel party-players">
    <div class="party-title">👥 JOUEURS (<span id="partyPlayerCount">0</span>)</div>
@@ -1285,6 +1287,40 @@ function makePartyNumberChallenge(n){
  else task={label:'Touche le secteur '+n+' au moins deux fois',test:d=>d.filter(x=>partyBaseNumber(x)===n).length>=2};
  return {id:'target-'+n,number:n,label:'🎯 Numéro '+n+' : '+task.label+(modifier?' — '+modifier.label:''),success:'Numéro '+n+' validé ! Bien joué.',fail:'Le numéro '+n+' résiste encore. Défi raté.',task,modifier};
 }
+function savePartySession(){
+ const key='dartsManiaPartySessionV1';
+ if(!activePartyChallenge){localStorage.removeItem(key);renderPartyResume();return;}
+ const state={number:activePartyChallenge.number,challengeId:activePartyChallenge.id,challengeLabel:activePartyChallenge.label,modifierId:activePartyChallenge.modifier?.id||null,modifierLabel:activePartyChallenge.modifier?.label||'',completed:partyChallengeCompleted.slice(),player:$('partyPlayer')?.value||'',darts:['pd1','pd2','pd3'].map(id=>$(id)?.value||''),multiplier:partyMultiplier,rotation:Number($('partyWheel')?.dataset.rotation)||0,savedAt:Date.now()};
+ try{localStorage.setItem(key,JSON.stringify(state));}catch(error){console.warn('Sauvegarde Mode Soirée impossible :',error);}
+ renderPartyResume();
+}
+function renderPartyResume(){
+ const panel=$('partyResumePanel');if(!panel)return;
+ let state=null;try{state=JSON.parse(localStorage.getItem('dartsManiaPartySessionV1')||'null');}catch(e){}
+ const valid=!!(state&&Number.isFinite(Number(state.number))&&state.challengeLabel);
+ panel.classList.toggle('hidden',!valid);
+ if(valid&&$('partyResumeText'))$('partyResumeText').textContent='Défi : '+state.challengeLabel.replace(/^🎯\\s*/,'')+' · '+(state.completed?.length||0)+' joueur(s) déjà passé(s).';
+}
+function resumePartySession(){
+ let state=null;try{state=JSON.parse(localStorage.getItem('dartsManiaPartySessionV1')||'null');}catch(e){}
+ if(!state||!Number.isFinite(Number(state.number)))return toast('Aucune partie sauvegardée à reprendre.');
+ if(!getPartyParticipants().length)return toast('La liste des joueurs de cette partie est introuvable.');
+ activePartyChallenge=makePartyNumberChallenge(Number(state.number));
+ activePartyChallenge.label=state.challengeLabel||activePartyChallenge.label;
+ if(state.modifierId){
+  const modifiers={'weak-hand':{id:'weak-hand',label:state.modifierLabel,test:d=>d.every(x=>x.hand==='weak')},'two-darts':{id:'two-darts',label:state.modifierLabel,test:d=>d.slice(0,2).every(x=>x.thrown)&&!d[2].thrown},'no-triple':{id:'no-triple',label:state.modifierLabel,test:d=>d.every(x=>x.kind!=='triple')}};
+  activePartyChallenge.modifier=modifiers[state.modifierId]||null;
+ }else activePartyChallenge.modifier=null;
+ partyChallengeCompleted=Array.isArray(state.completed)?state.completed.slice():[];
+ partyWheelSpinning=false;partySubmissionLock=false;renderPartyTargetWheel();
+ const wheel=$('partyWheel');if(wheel){wheel.dataset.rotation=String(Number(state.rotation)||0);wheel.style.transform='rotate('+(Number(state.rotation)||0)+'deg)';wheel.classList.remove('spinning');}
+ renderPartyScores();
+ const playerSelect=$('partyPlayer');if(playerSelect&&getPartyParticipants().includes(state.player))playerSelect.value=state.player;
+ updatePartyTurnLabels();$('challenge').textContent=activePartyChallenge.label+' — même défi pour tous les joueurs';$('challenge').classList.remove('hidden');
+ const savedDarts=Array.isArray(state.darts)?state.darts:['','',''];['pd1','pd2','pd3'].forEach((id,i)=>$(id).value=savedDarts[i]||'');
+ choosePartyMultiplier(['S','D','T'].includes(state.multiplier)?state.multiplier:'S');
+ show('party');updatePartyCurrent();savePartySession();toast('Partie reprise ! Tu retrouves ton défi et ta progression.');
+}
 function spinChallenge(silentAnnouncement=false){
  if(activePartyChallenge)return toast('Un défi est déjà en cours.');
  if(partyWheelSpinning)return;
@@ -1313,6 +1349,7 @@ function spinChallenge(silentAnnouncement=false){
   partyWheelSpinning=false;if(wheel)wheel.classList.remove('spinning');if(spinButton)spinButton.disabled=false;
   $('challenge').textContent=activePartyChallenge.label+' — même défi pour tous les joueurs';
   if(!silentAnnouncement)speakPartyAnnouncement(activePartyChallenge.label+' '+firstParticipant+', tu commences !');
+  savePartySession();
  },4300);
 }
 function partyBaseNumber(d){
@@ -1355,6 +1392,7 @@ function updatePartyTurnLabels(){
  if($('partyNextName'))$('partyNextName').textContent=upcoming[0]||'—';
  const list=$('partyUpcomingPlayers');
  if(list)list.innerHTML=upcoming.length?upcoming.map((name,i)=>'<div class="party-upcoming-player"><span>'+(i+1)+'. '+esc(name)+'</span>'+(i===0?'<b>PROCHAIN</b>':'')+'</div>').join(''):'<div class="party-upcoming-empty">Tous les joueurs ont joué ce défi.</div>';
+ savePartySession();
 }
 function addPartyParticipant(){
  if(activePartyChallenge)return toast('Termine le défi en cours avant de modifier les joueurs.');
@@ -1411,6 +1449,7 @@ function updatePartyCurrent(){
  const count=vals.filter(d=>d&&d.thrown).length;
  const complete=count===3&&vals.every(d=>d&&d.thrown);
  $('partyCurrentScore').textContent=count+' / 3 fléchettes saisies';
+ savePartySession();
  const button=$('partyValidateButton');if(button)button.disabled=!complete||!activePartyChallenge||partySubmissionLock;
  clearTimeout(autoPartyTimer);autoPartyTimer=null;
  // Validation automatique après la troisième saisie, avec un court délai anti-double déclenchement.
@@ -1514,6 +1553,7 @@ function addPartyScore(){
   catch(storageError){console.warn('Sauvegarde Mode Soirée impossible :',storageError);}
   renderPartyScores();
   updatePartyCurrent();
+  savePartySession();
  }catch(error){
   console.error('Erreur Mode Soirée :',error);
   toast('Erreur Mode Soirée : '+(error&&error.message?error.message:'validation impossible'));
@@ -1529,8 +1569,8 @@ function addPartyScore(){
   setTimeout(()=>{try{speakPartyAnnouncement(spokenAnnouncement);}catch(voiceError){console.warn('Annonce vocale Mode Soirée :',voiceError);}},speechDelay);
  }
 }
-function resetPartyScores(){if(!confirm('Remettre à zéro tous les scores du mode entre copains ?'))return;data.partyScores={};data.partyChallengePoints={};activePartyChallenge=null;partyChallengeCompleted=[];partyChallengeDeck=[];persist();renderPartyScores();clearPartyDarts();toast('Compteurs remis à zéro.');}
-function renderAll(){renderPlayers();renderStats();showTrophies();renderResumePanel();renderPartyScores();const partyAnnouncementSelect=$('partyAnnouncementMode');if(partyAnnouncementSelect)partyAnnouncementSelect.value=(data.settings&&data.settings.partyAnnouncementMode)||'both';$('scoreVoiceRow').style.display=data.settings.scoreVoice==='on'?'flex':'none';$('partyVoiceRow').style.display=data.settings.scoreVoice==='on'?'flex':'none';$('scoreVoiceSetting').value=data.settings.scoreVoice||'off';$('voiceSetting').value=data.settings.voice;$('speakerSetting').value=data.settings.speaker;$('voiceRate').value=data.settings.rate;renderVoiceChoices()}
+function resetPartyScores(){if(!confirm('Remettre à zéro tous les scores du mode entre copains ?'))return;data.partyScores={};data.partyChallengePoints={};activePartyChallenge=null;partyChallengeCompleted=[];partyChallengeDeck=[];localStorage.removeItem('dartsManiaPartySessionV1');persist();renderPartyScores();clearPartyDarts();renderPartyResume();toast('Compteurs remis à zéro.');}
+function renderAll(){renderPlayers();renderStats();showTrophies();renderResumePanel();renderPartyScores();renderPartyResume();const partyAnnouncementSelect=$('partyAnnouncementMode');if(partyAnnouncementSelect)partyAnnouncementSelect.value=(data.settings&&data.settings.partyAnnouncementMode)||'both';$('scoreVoiceRow').style.display=data.settings.scoreVoice==='on'?'flex':'none';$('partyVoiceRow').style.display=data.settings.scoreVoice==='on'?'flex':'none';$('scoreVoiceSetting').value=data.settings.scoreVoice||'off';$('voiceSetting').value=data.settings.voice;$('speakerSetting').value=data.settings.speaker;$('voiceRate').value=data.settings.rate;renderVoiceChoices()}
 function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='darts-mania-sauvegarde.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Sauvegarde exportée.')}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.players)||!Array.isArray(x.matches))throw Error();data={...DEFAULTS,...x,settings:{...DEFAULTS.settings,...(x.settings||{})}};persist();toast('Sauvegarde restaurée.')}catch(err){toast('Fichier de sauvegarde invalide.')}};r.readAsText(f)}
 $('scoreVoiceSetting').addEventListener('change',e=>{data.settings.scoreVoice=e.target.value;persist();toast(e.target.value==='on'?'Saisie vocale activée.':'Saisie vocale désactivée.')});$('voiceSetting').addEventListener('change',e=>{data.settings.voice=e.target.value;persist()});$('speakerSetting').addEventListener('change',e=>{data.settings.speaker=e.target.value;persist()});$('voiceRate').addEventListener('change',e=>{data.settings.rate=e.target.value;persist()});$('voiceChoice').addEventListener('change',e=>{data.settings.voiceURI=e.target.value;persist();toast(e.target.value?'Voix sélectionnée.':'Voix française automatique.')});if('speechSynthesis'in window){renderVoiceChoices();window.speechSynthesis.onvoiceschanged=renderVoiceChoices;setTimeout(renderVoiceChoices,500)}
@@ -1544,8 +1584,9 @@ function forceHomeScreen(){
 }
 forceHomeScreen();
 window.addEventListener('pageshow',forceHomeScreen);
-window.addEventListener('pagehide',()=>{try{saveActiveMatch();}catch(e){}});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{saveActiveMatch();}catch(e){}}});
+window.addEventListener('pagehide',()=>{try{saveActiveMatch();savePartySession();}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{saveActiveMatch();savePartySession();}catch(e){}}});
+window.addEventListener('beforeunload',()=>{try{savePartySession();}catch(e){}});
 async function checkForUpdates(){
  const button=$('updateAppButton');
  if(button){button.disabled=true;button.textContent='VÉRIFICATION…'}
