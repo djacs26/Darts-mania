@@ -629,6 +629,19 @@ html,body{overscroll-behavior-y:contain;}
  #party.party-screen .party-play .dartgrid button{min-height:46px!important;font-size:15px!important}
 }
 
+
+/* Liste des prochains joueurs sous le classement */
+#party.party-screen .party-next-menu{margin:9px 0 0;padding:8px 10px;border:1px solid #9b6938;border-radius:9px;background:linear-gradient(145deg,#2c1b10,#130d09)}
+#party.party-screen .party-next-menu summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;color:#ffdc9b;font-size:13px;font-weight:950;padding:5px 2px}
+#party.party-screen .party-next-menu summary::-webkit-details-marker{display:none}
+#party.party-screen .party-next-menu summary:after{content:"＋";color:#e6a64f}
+#party.party-screen .party-next-menu[open] summary:after{content:"−"}
+#party.party-screen .party-upcoming-list{display:grid;gap:5px;margin-top:8px}
+#party.party-screen .party-upcoming-player{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:7px;background:#1b120c;border:1px solid #80572e;color:#f8ead0;font-size:14px}
+#party.party-screen .party-upcoming-player b{font-size:10px;color:#211307;background:#e6a64f;border-radius:5px;padding:4px 6px}
+#party.party-screen .party-upcoming-empty{font-size:13px;color:#d6b88f;padding:8px}
+@media(max-width:700px){#party.party-screen .party-next-menu{margin-top:7px;padding:7px 9px}#party.party-screen .party-next-menu summary{font-size:12px}#party.party-screen .party-upcoming-player{font-size:13px;padding:9px}}
+
 </style></head>
 <body><main class="app">
 <header class="top"><div><div class="brand">DARTS <span>MANIA</span></div><div class="tag">ÇA VA PIQUER !</div></div><div class="avatar" aria-label="Mascotte">🤡</div></header>
@@ -712,6 +725,7 @@ html,body{overscroll-behavior-y:contain;}
   <div class="panel party-leaderboard">
    <div class="party-title party-score-title">🏆 CLASSEMENT</div>
    <div id="partyScoreBoard" class="history section">Aucun score enregistré pour le moment.</div>
+   <details class="party-next-menu"><summary>👥 JOUEURS SUIVANTS <span>＋</span></summary><div id="partyUpcomingPlayers" class="party-upcoming-list">En attente des joueurs…</div></details>
   </div>
   <div class="panel party-current">
    <details class="party-challenge-menu">
@@ -1319,18 +1333,18 @@ function updatePartyTurnLabels(){
  const participants=getPartyParticipants();
  const current=$('partyPlayer')?.value||'—';
  if($('partyActiveName'))$('partyActiveName').textContent=current;
- if($('partyNextName')){
-  const index=participants.indexOf(current);
-  let next='—';
-  if(index>=0&&participants.length){
-   for(let step=1;step<=participants.length;step++){
-    const candidate=participants[(index+step)%participants.length];
-    if(candidate!==current&&!partyChallengeCompleted.includes(candidate)){next=candidate;break;}
-   }
-   if(next==='—'&&participants.length===1)next=current;else if(next==='—'&&participants.length>1)next=participants[(index+1)%participants.length];
+ const index=participants.indexOf(current);
+ const upcoming=[];
+ if(index>=0&&participants.length){
+  for(let step=1;step<participants.length;step++){
+   const candidate=participants[(index+step)%participants.length];
+   if(!partyChallengeCompleted.includes(candidate))upcoming.push(candidate);
   }
-  $('partyNextName').textContent=next;
  }
+ if(upcoming.length===0&&participants.length===1)upcoming.push(current);
+ if($('partyNextName'))$('partyNextName').textContent=upcoming[0]||'—';
+ const list=$('partyUpcomingPlayers');
+ if(list)list.innerHTML=upcoming.length?upcoming.map((name,i)=>'<div class="party-upcoming-player"><span>'+(i+1)+'. '+esc(name)+'</span>'+(i===0?'<b>PROCHAIN</b>':'')+'</div>').join(''):'<div class="party-upcoming-empty">Tous les joueurs ont joué ce défi.</div>';
 }
 function addPartyParticipant(){
  if(activePartyChallenge)return toast('Termine le défi en cours avant de modifier les joueurs.');
