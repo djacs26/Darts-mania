@@ -881,8 +881,8 @@ function addPartyScore(){
   const target=Number(data.partyTarget)||10;
   const winnerName=roundFinished?participants.find(n=>(Number(data.partyChallengePoints[n])||0)>=target):null;
   const comment=total===26?'26, la Drôme !':total<=25?'Ah, on va passer à la règle des 6 flèches !':result.success
-   ?pickFresh(['Bien joué ! Belle précision !','Propre, celle-là !','Ça, c’est fait ! Joli coup !','Magnifique, tu as assuré !'])
-   :pickFresh(['Dommage, on fera mieux !','Pas cette fois, on remet ça.','La cible a résisté !','Raté, mais on ne lâche rien !']);
+   ?pickFresh(['Ah, enfin trois fléchettes qui ressemblent à quelque chose !','Pas mal… ne prends pas la grosse tête, hein !','La cible a tremblé ! Pour une fois, tu l’as trouvée !','Ça, c’est propre. On va presque finir par te respecter !','Bien joué… profite, ça ne va peut-être pas durer !'])
+   :pickFresh(['Tu visais la cible ou le parking ?','La cible est intacte. Elle te remercie pour cette séance de repos !','Trois fléchettes, et pas une qui a convaincu… magnifique !','On dirait un lancer les yeux fermés !','Même la porte aurait eu plus peur que la cible !','Le bras est en RTT ou quoi ?','On a retrouvé les fléchettes dans le voisinage ?','Ça fait trois essais pour rien. La cible s’ennuie !']);
   const challengeComment=result.message|| (result.success?'Défi réussi !':'Défi raté.');
   const cleanChallengeComment=challengeComment.replace(/défi raté[.!]?/ig,'').replace(/\s+/g,' ').trim();
   const scoreText=name+' : '+total+' points.';
@@ -918,7 +918,7 @@ function addPartyScore(){
    const nextPlayer=participants.find(n=>!partyChallengeCompleted.includes(n));
    $('partyPlayer').value=nextPlayer;
    updatePartyTurnLabels();
-   announcement=scoreText+' '+(cleanChallengeComment||challengeComment)+' '+comment+' À toi, '+nextPlayer+', tu commences !';
+   announcement=scoreText+' '+(cleanChallengeComment||challengeComment)+' '+comment+' À toi, '+nextPlayer+', joue ta volée !';
    $('partyScoreNotice').textContent=announcement;
    $('partyScoreNotice').classList.remove('hidden');
   }
