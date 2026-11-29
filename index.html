@@ -646,6 +646,39 @@ html,body{overscroll-behavior-y:contain;}
 #party.party-screen .party-upcoming-empty{font-size:13px;color:#d6b88f;padding:8px}
 @media(max-width:700px){#party.party-screen .party-next-menu{margin-top:7px;padding:7px 9px}#party.party-screen .party-next-menu summary{font-size:12px}#party.party-screen .party-upcoming-player{font-size:13px;padding:9px}}
 
+
+/* CRICKET_COMPACT_TWO_TABLES : densité visuelle limitée au Cricket en écran de match */
+body.matching #cricketPanel:not(.hidden){padding:5px;margin:0;gap:4px}
+body.matching #cricketPanel .sectionhead{margin:0 0 2px;gap:5px}
+body.matching #cricketPanel .sectionhead h3{font-size:13px;margin:0}
+body.matching #cricketPanel #cricketVariantLabel{font-size:9px}
+body.matching #cricketPanel .cricketboard{gap:2px;grid-template-columns:42px repeat(2,minmax(58px,1fr))}
+body.matching #cricketPanel .cricketcell{min-height:36px;padding:4px 1px;border-radius:6px;font-size:11px}
+body.matching #cricketPanel .cricketcell.playerhead{min-height:34px;padding:3px 3px;font-size:9px;line-height:1.05}
+body.matching #cricketPanel .cricketcell small{font-size:8px;line-height:1;margin-top:2px}
+body.matching #cricketPanel .cricketcell.scorehead{font-size:10px}
+body.matching #cricketPanel .cricketcell.points{font-size:12px}
+body.matching #cricketPanel .cricket-mark{font-size:16px;line-height:1}
+body.matching #cricketPanel .cricket-entry{gap:4px;margin-top:2px}
+body.matching #cricketPanel .cricket-darts{gap:4px}
+body.matching #cricketPanel .cricket-dart{min-height:34px;padding:4px 2px;font-size:10px;border-radius:7px}
+body.matching #cricketPanel .cricket-mode-label{font-size:9px;margin:0;line-height:1.1}
+body.matching #cricketPanel .cricket-mults{gap:5px}
+body.matching #cricketPanel .cricket-mults button{min-height:36px;padding:4px 2px;font-size:12px}
+body.matching #cricketPanel .cricket-targets{gap:4px}
+body.matching #cricketPanel .cricket-targets button{min-height:37px;padding:4px 2px;font-size:14px;border-radius:8px}
+body.matching #cricketPanel .cricket-bottom-actions{gap:4px}
+body.matching #cricketPanel .cricket-bottom-actions .btn{min-height:34px;padding:4px 2px;font-size:9px;line-height:1.1}
+@media(max-height:740px){
+ body.matching #cricketPanel .cricketcell{min-height:31px;padding:3px 1px}
+ body.matching #cricketPanel .cricketcell.playerhead{min-height:29px}
+ body.matching #cricketPanel .cricket-mark{font-size:14px}
+ body.matching #cricketPanel .cricket-dart{min-height:29px;padding:3px 2px}
+ body.matching #cricketPanel .cricket-mults button{min-height:32px}
+ body.matching #cricketPanel .cricket-targets button{min-height:32px;font-size:13px}
+ body.matching #cricketPanel .cricket-bottom-actions .btn{min-height:30px;font-size:8px}
+}
+
 </style></head>
 <body><main class="app">
 <header class="top"><div><div class="brand">DARTS <span>MANIA</span></div><div class="tag">ÇA VA PIQUER !</div></div><div class="avatar" aria-label="Mascotte">🤡</div></header>
