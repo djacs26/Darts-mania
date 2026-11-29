@@ -1061,9 +1061,10 @@ clearDarts();saveActiveMatch();renderMatch();renderAll()}finally{visitSubmission
 function showWinner(w){
  if(match)match.lastAnnouncement='🏆 '+w+' a gagné le match.';
  if(match&&match.game==='Cricket'){
+  const cricketSection=$('cricketPanel');if(cricketSection)cricketSection.classList.remove('hidden');
   const panel=$('cricketWinner');
   if(panel){
-   panel.classList.remove('hidden');
+   panel.classList.remove('hidden');panel.style.display='block';
    panel.innerHTML='<div class="cricket-winner-title">🏆 '+esc(w)+' REMPORTE LA PARTIE !</div><div class="cricket-winner-praise">BRAVO CHAMPION ! La classe, le talent, le sang-froid… Ça ne s’achète pas !</div><div class="cricket-winner-taunt">Pas tout le monde peut faire partie de la TEAM GROSSE BÊTE ! Les autres, vous pouvez ranger vos fléchettes et ravaler votre seum !</div><div class="cricket-winner-legend">Y’a les joueurs… et y’a les légendes.</div><div class="cricket-winner-actions"><button class="btn" type="button" onclick="restartCricketMatch()">REJOUER</button><button class="btn secondary" type="button" onclick="show(\'home\')">ACCUEIL</button></div>';
   }
   const entry=document.querySelector('#cricketPanel .cricket-entry');
@@ -1331,10 +1332,10 @@ function renderMatchCricketSlots(){const a=match?.pendingCricket||[];const label
 function finishCricketVisit(){
  const darts=match?.pendingCricket||[];
  if(!match||match.game!=='Cricket'||match.finished||!darts.length)return;
- const player=match.active,{team,teamIndex}=cricketPlayerState();
+ const player=Number(match.active),{team,teamIndex}=cricketPlayerState();
  const states=team?match.teamCricket:match.cricket;
  const currentIndex=team?teamIndex:player,currentState=states[currentIndex];
- const opponents=states.filter((_,i)=>i!==currentIndex),keys=cricketKeys();
+ const opponents=states.filter((_,i)=>i!==Number(currentIndex)),keys=cricketKeys();
  const allClosed=!!currentState&&keys.every(k=>(currentState.marks[k]||0)>=3);
  const enoughPoints=match.cricketVariant==='nopoints'||(match.cricketVariant==='cutthroat'?currentState.points<=Math.min(...opponents.map(x=>Number(x.points)||0)):currentState.points>=Math.max(...opponents.map(x=>Number(x.points)||0)));
  const winner=allClosed&&enoughPoints;
