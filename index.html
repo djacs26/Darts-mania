@@ -675,6 +675,28 @@ body.matching #match:has(#cricketPanel:not(.hidden)){min-height:0!important;heig
 body.matching #match>.section.panel:has(#cricketPanel:not(.hidden)){height:auto}
 body.matching #cricketPanel:not(.hidden){height:auto}
 
+
+/* CRICKET_FILL_AVAILABLE_HEIGHT : le tableau absorbe l'espace libre du téléphone */
+body.matching #cricketPanel:not(.hidden){
+ display:flex!important;
+ flex:1 1 auto!important;
+ flex-direction:column!important;
+ min-height:0!important;
+ height:auto!important;
+}
+body.matching #cricketPanel .cricketboard{
+ flex:1 1 auto!important;
+ min-height:0!important;
+ grid-auto-rows:minmax(44px,1fr)!important;
+ align-content:stretch!important;
+}
+body.matching #cricketPanel .cricket-entry{
+ flex:0 0 auto!important;
+ margin-top:6px!important;
+}
+@media(max-height:740px){
+ body.matching #cricketPanel .cricketboard{grid-auto-rows:minmax(36px,1fr)!important}
+}
 /* Cricket mobile : utiliser l'espace inférieur pour agrandir les informations utiles */
 body.matching #cricketPanel .cricketcell{min-height:44px;padding:6px 2px;font-size:13px}
 body.matching #cricketPanel .cricketcell.playerhead{min-height:44px;padding:5px 5px;font-size:11px;line-height:1.15}
