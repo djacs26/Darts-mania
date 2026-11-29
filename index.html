@@ -687,6 +687,8 @@ body.matching #cricketPanel .cricket-target-column .cricketcell,body.matching #c
 /* Résultat Cricket visible et possibilité de relancer sans quitter l'écran */
 body.matching #cricketPanel .cricket-winner{margin:8px 0;padding:14px;border:2px solid #ffd166;border-radius:14px;background:#203e35;text-align:center}
 body.matching #cricketPanel .cricket-winner-title{font-size:20px;font-weight:1000;color:#fff;margin-bottom:12px}
+body.matching #cricketPanel .cricket-bull-highlight{background:#6a3e12!important;color:#ffe36b!important;border:2px solid #ffd166!important;box-shadow:0 0 0 2px #ffd16666,0 0 14px #ffd166aa!important;animation:cricketBullPulse 1.15s ease-in-out infinite alternate}
+@keyframes cricketBullPulse{from{filter:brightness(1)}to{filter:brightness(1.55)}}
 body.matching #cricketPanel .cricket-winner-praise{font-size:15px;font-weight:1000;color:#b8f34a;line-height:1.35;margin:8px 0}
 body.matching #cricketPanel .cricket-winner-taunt{font-size:13px;font-weight:800;color:#fff;line-height:1.45;margin:7px 0}
 body.matching #cricketPanel .cricket-winner-legend{font-size:16px;font-weight:1000;color:#ffd166;margin:10px 0 14px}
@@ -1287,41 +1289,27 @@ function finishCricketVisit(){
  if(!match||match.game!=='Cricket'||match.finished||!darts.length)return;
  const player=match.active,{team,teamIndex}=cricketPlayerState();
  const states=team?match.teamCricket:match.cricket;
- const allClosed=state=>cricketKeys().every(k=>(state.marks[k]||0)>=3);
- const currentIndex=team?teamIndex:player;
- const currentState=states[currentIndex];
- const opponents=states.filter((_,i)=>i!==currentIndex);
- let winner=-1,winnerName='';
- // En Cricket standard, seul le joueur qui vient de jouer peut gagner :
- // il doit avoir fermé toutes les cibles et égaler ou dépasser tous les adversaires.
- // En cas d'égalité, celui qui vient de fermer (ou de rattraper le score) gagne.
- if(allClosed(currentState)){
-  if(match.cricketVariant==='nopoints')winner=currentIndex;
-  else if(match.cricketVariant==='cutthroat'&&currentState.points<=Math.min(...opponents.map(x=>x.points)))winner=currentIndex;
-  else if(match.cricketVariant!=='cutthroat'&&currentState.points>=Math.max(...opponents.map(x=>x.points)))winner=currentIndex;
- }
- // Une partie se termine dès qu'un joueur ferme toutes les cibles et respecte la règle de points.
- if(winner<0&&darts.length<3)return;
- const total=darts.reduce((n,d)=>n+(d.awarded||0),0);
- const desc=darts.map(d=>d.label).join(' · ');
- const before=match.pendingCricketBefore;
+ const currentIndex=team?teamIndex:player,currentState=states[currentIndex];
+ const opponents=states.filter((_,i)=>i!==currentIndex),keys=cricketKeys();
+ const allClosed=!!currentState&&keys.every(k=>(currentState.marks[k]||0)>=3);
+ const enoughPoints=match.cricketVariant==='nopoints'||(match.cricketVariant==='cutthroat'?currentState.points<=Math.min(...opponents.map(x=>Number(x.points)||0)):currentState.points>=Math.max(...opponents.map(x=>Number(x.points)||0)));
+ const winner=allClosed&&enoughPoints;
+ if(!winner&&darts.length<3)return;
+ const total=darts.reduce((n,d)=>n+(Number(d.awarded)||0),0),desc=darts.map(d=>d.label).join(' · '),before=match.pendingCricketBefore;
  match.visits.push({player,total,cricket:desc,beforeCricket:before,beforeCricketAll:darts[0]?.beforeAll||null,teamIndex,cricketDarts:darts.map(d=>({...d})),time:Date.now()});
  match.pendingCricket=[];match.pendingCricketBefore=null;match.pendingCricketTarget=null;match.cricketMultiplier=1;
- if(winner>=0){
-  match.finished=true;winnerName=team?match.teams[winner].name:match.names[winner];
-  match.lastAnnouncement='🏆 '+winnerName+' a gagné le match.';
+ if(winner){
+  const winnerName=team?match.teams[currentIndex].name:match.names[currentIndex];
+  match.finished=true;match.lastAnnouncement='🏆 '+winnerName+' a gagné le match.';
   data.matches.push({matchId:match.id,game:'Cricket',variant:match.cricketVariant,names:match.names.slice(),teamMode:!!match.teamMode,teams:match.teams?JSON.parse(JSON.stringify(match.teams)):[],winner:winnerName,visits:match.visits.slice(),date:new Date().toISOString()});
-  persist();speak(winnerName+' a gagné le match.','');saveActiveMatch();showWinner(winnerName);return;
+  persist();saveActiveMatch();showWinner(winnerName);speak(winnerName+' a gagné le match.','');return;
  }
- const nextIndex=(player+1)%match.names.length;
- match.active=nextIndex;
- // Synchronise l'onglet du tableau avec le joueur (ou l'équipe) qui vient de prendre la main.
+ const nextIndex=(player+1)%match.names.length;match.active=nextIndex;
  cricketViewPlayer=match.teamMode?Math.max(0,match.teams.findIndex(t=>t.members.includes(nextIndex))):nextIndex;
  const afterState=team?match.teamCricket[teamIndex]:match.cricket[player];
- const closedBefore=cricketKeys().filter(k=>(before?.marks?.[k]||0)>=3).length;
- const closedAfter=cricketKeys().filter(k=>(afterState?.marks?.[k]||0)>=3).length;
- const newlyClosed=cricketKeys().filter(k=>(before?.marks?.[k]||0)<3&&(afterState?.marks?.[k]||0)>=3);
- const addedMarks=cricketKeys().reduce((n,k)=>n+Math.max(0,(afterState?.marks?.[k]||0)-(before?.marks?.[k]||0)),0);
+ const closedBefore=keys.filter(k=>(before?.marks?.[k]||0)>=3).length,closedAfter=keys.filter(k=>(afterState?.marks?.[k]||0)>=3).length;
+ const newlyClosed=keys.filter(k=>(before?.marks?.[k]||0)<3&&(afterState?.marks?.[k]||0)>=3);
+ const addedMarks=keys.reduce((n,k)=>n+Math.max(0,(afterState?.marks?.[k]||0)-(before?.marks?.[k]||0)),0);
  const rivals=team?match.teamCricket.filter((x,i)=>i!==teamIndex):match.cricket.filter((x,i)=>i!==player);
  const rivalsStillOpen=rivals.some(x=>newlyClosed.some(k=>(x.marks[k]||0)<3));
  let scoreLine;
@@ -1355,7 +1343,9 @@ function renderCricket(){
  board.style.width='100%';
  board.style.overflow='hidden';
  const targetCells=[`<div class="cricketcell scorehead">CIBLE</div>`];
- keys.forEach(k=>targetCells.push(`<div class="cricketcell scorehead">${k===25?'BULL':k}</div>`));
+ const activeCricketState=match.teamMode?match.teamCricket[Math.max(0,match.teams.findIndex(t=>t.members.includes(match.active)))]:match.cricket[match.active];
+ const bullNeedsClosing=keys.includes(25)&&(activeCricketState?.marks?.[25]||0)<3&&keys.filter(k=>k!==25).every(k=>(activeCricketState?.marks?.[k]||0)>=3);
+ keys.forEach(k=>targetCells.push(`<div class="cricketcell scorehead ${k===25&&bullNeedsClosing?'cricket-bull-highlight':''}">${k===25?'BULL':k}</div>`));
  const playerColumns=columns.map((c,i)=>{
   const total=variant==='nopoints'?'Sans points':`${c.score?.points??0} pts`;
   const isCurrent=i===(match.teamMode?Math.max(0,match.teams.findIndex(t=>t.members.includes(match.active))):match.active);
