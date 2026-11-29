@@ -1068,7 +1068,9 @@ function showWinner(w){
   }
   const entry=document.querySelector('#cricketPanel .cricket-entry');
   if(entry)entry.classList.add('hidden');
-  renderMatch();renderAll();return;
+  renderMatch();renderAll();
+  requestAnimationFrame(()=>panel.scrollIntoView({behavior:'smooth',block:'center'}));
+  return;
  }
  $('matchNotice').classList.remove('hidden');$('matchNotice').innerHTML='🏆 <b>'+esc(w)+'</b> a gagné le match.';renderMatch();renderAll();
 }
@@ -1345,7 +1347,11 @@ function finishCricketVisit(){
   const winnerName=team?match.teams[currentIndex].name:match.names[currentIndex];
   match.finished=true;match.lastAnnouncement='🏆 '+winnerName+' a gagné le match.';
   data.matches.push({matchId:match.id,game:'Cricket',variant:match.cricketVariant,names:match.names.slice(),teamMode:!!match.teamMode,teams:match.teams?JSON.parse(JSON.stringify(match.teams)):[],winner:winnerName,visits:match.visits.slice(),date:new Date().toISOString()});
-  persist();saveActiveMatch();showWinner(winnerName);speak(winnerName+' a gagné le match.','');return;
+  persist();saveActiveMatch();
+  showWinner(winnerName);
+  toast('🏆 '+winnerName+' a gagné le Cricket !');
+  speak(winnerName+' a gagné le match.','');
+  return;
  }
  const nextIndex=(player+1)%match.names.length;match.active=nextIndex;
  cricketViewPlayer=match.teamMode?Math.max(0,match.teams.findIndex(t=>t.members.includes(nextIndex))):nextIndex;
@@ -1387,8 +1393,18 @@ function renderCricket(){
  board.style.overflow='hidden';
  const targetCells=[`<div class="cricketcell scorehead">CIBLE</div>`];
  const activeCricketState=match.teamMode?match.teamCricket[Math.max(0,match.teams.findIndex(t=>t.members.includes(match.active)))]:match.cricket[match.active];
- const bullNeedsClosing=keys.includes(25)&&(activeCricketState?.marks?.[25]||0)<3&&keys.filter(k=>k!==25).every(k=>(activeCricketState?.marks?.[k]||0)>=3);
- keys.forEach(k=>targetCells.push(`<div class="cricketcell scorehead ${k===25&&bullNeedsClosing?'cricket-bull-highlight':''}">${k===25?'BULL':k}</div>`));
+ const activeOpponents=match.teamMode
+  ?match.teamCricket.filter((_,i)=>i!==Math.max(0,match.teams.findIndex(t=>t.members.includes(match.active))))
+  :match.cricket.filter((_,i)=>i!==match.active);
+ const activePoints=Number(activeCricketState?.points)||0;
+ const pointsAlreadyWinning=variant==='nopoints'
+  ||(variant==='cutthroat'
+   ?(!activeOpponents.length||activePoints<=Math.min(...activeOpponents.map(x=>Number(x.points)||0)))
+   :(!activeOpponents.length||activePoints>=Math.max(...activeOpponents.map(x=>Number(x.points)||0))));
+ const winningTargets=pointsAlreadyWinning
+  ?keys.filter(k=>(activeCricketState?.marks?.[k]||0)<3&&keys.filter(other=>other!==k).every(other=>(activeCricketState?.marks?.[other]||0)>=3))
+  :[];
+ keys.forEach(k=>targetCells.push(`<div class="cricketcell scorehead ${winningTargets.includes(k)?'cricket-bull-highlight':''}">${k===25?'BULL':k}</div>`));
  const playerColumns=columns.map((c,i)=>{
   const total=variant==='nopoints'?'Sans points':`${c.score?.points??0} pts`;
   const isCurrent=i===(match.teamMode?Math.max(0,match.teams.findIndex(t=>t.members.includes(match.active))):match.active);
