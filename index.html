@@ -1377,7 +1377,34 @@ function finishCricketVisit(){
 function undoCricketDart(){if(!match||match.game!=='Cricket')return;match.cricketMultiplier=1;document.querySelectorAll('[data-cmult]').forEach(b=>b.classList.remove('active'));const a=match.pendingCricket||[];if(!a.length){return undoVisit();}const last=a.pop();if(last.beforeAll)restoreCricketSnapshot(last.beforeAll);else{const {team,teamIndex}=cricketPlayerState();if(last.before){if(team){match.teamCricket[teamIndex]=JSON.parse(JSON.stringify(last.before));team.members.forEach(member=>match.cricket[member]=JSON.parse(JSON.stringify(last.before)));}else match.cricket[match.active]=JSON.parse(JSON.stringify(last.before));}}if(!a.length){match.pendingCricketBefore=null;match.pendingCricketTarget=null;}renderCricket();renderMatchCricketSlots();saveActiveMatch();}
 function undoCricketVisit(){if(!match||match.game!=='Cricket')return;match.cricketMultiplier=1;document.querySelectorAll('[data-cmult]').forEach(b=>b.classList.remove('active'));if(match.pendingCricket?.length){const first=match.pendingCricket[0];if(first.beforeAll)restoreCricketSnapshot(first.beforeAll);else{const {team,teamIndex}=cricketPlayerState();if(first.before){if(team){match.teamCricket[teamIndex]=JSON.parse(JSON.stringify(first.before));team.members.forEach(member=>match.cricket[member]=JSON.parse(JSON.stringify(first.before)));}else match.cricket[match.active]=JSON.parse(JSON.stringify(first.before));}}match.pendingCricket=[];match.pendingCricketBefore=null;match.pendingCricketTarget=null;renderCricket();renderMatchCricketSlots();saveActiveMatch();return;}undoVisit();}
 function cricketEntry(rawInput){if(!match||match.game!=='Cricket')return;let raw=rawInput||prompt('Saisie rapide facultative : 20x3, 19x1, Bullx2');if(!raw)return;for(const part of raw.split(',')){let m=part.trim().match(/^(10|9|8|7|6|5|15|16|17|18|19|20|bull|25)\s*x?\s*(\d+)$/i);if(!m)return toast('Format invalide.');const target=/bull|25/i.test(m[1])?25:Number(m[1]);let count=Math.min(9,Number(m[2]));while(count>0){const mult=Math.min(3,count);cricketHit(target,mult);count-=mult;if(match.finished)return;}}}
+function recoverCricketVictory(){
+ if(!match||match.game!=='Cricket'||match.finished)return false;
+ const player=Number(match.active);
+ const team=match.teamMode?match.teams?.find(t=>t.members.includes(player)):null;
+ const teamIndex=team?match.teams.indexOf(team):-1;
+ const states=team?match.teamCricket:match.cricket;
+ const index=team?teamIndex:player;
+ const current=states?.[index];
+ const keys=cricketKeys();
+ if(!current||!current.marks||!keys.every(k=>Number(current.marks[k]||0)>=3))return false;
+ const rivals=(states||[]).filter((_,i)=>i!==index);
+ const points=Number(current.points)||0;
+ const enough=match.cricketVariant==='nopoints'||(match.cricketVariant==='cutthroat'
+  ?(!rivals.length||points<=Math.min(...rivals.map(x=>Number(x.points)||0)))
+  :(!rivals.length||points>=Math.max(...rivals.map(x=>Number(x.points)||0))));
+ if(!enough)return false;
+ const winner=team?team.name:match.names[player];
+ match.finished=true;
+ match.lastAnnouncement='🏆 '+winner+' a gagné le match.';
+ if(!data.matches.some(x=>x.matchId===match.id)){
+  data.matches.push({matchId:match.id,game:'Cricket',variant:match.cricketVariant,names:match.names.slice(),teamMode:!!match.teamMode,teams:match.teams?JSON.parse(JSON.stringify(match.teams)):[],winner,visits:(match.visits||[]).slice(),date:new Date().toISOString()});
+ }
+ persist();saveActiveMatch();showWinner(winner);
+ toast('🏆 '+winner+' a gagné le Cricket !');speak(winner+' a gagné le match.','');
+ return true;
+}
 function renderCricket(){
+ if(recoverCricketVictory())return;
  if(!match.pendingCricket||match.pendingCricket.length===0){match.cricketMultiplier=1;}
  document.querySelectorAll('[data-cmult]').forEach(b=>b.classList.toggle('active',Number(b.dataset.cmult)===(match.cricketMultiplier||1) && (match.cricketMultiplier||1)>1));
  const keys=cricketKeys();
