@@ -1012,8 +1012,13 @@ function personalizedWelcome(names){
  return intros.join(' ');
 }
 function historicalCricketVisitsFor(name){
- const index=(match?.names||[]).indexOf(name);
- return index<0?[]:(match?.visits||[]).filter(v=>v.player===index&&v.cricket);
+ const archived=data.matches.flatMap(m=>{
+  const index=(m.names||[]).indexOf(name);
+  return index<0?[]:(m.visits||[]).filter(v=>v.player===index&&v.cricket);
+ });
+ const currentIndex=(match?.names||[]).indexOf(name);
+ const current=currentIndex<0?[]:(match?.visits||[]).filter(v=>v.player===currentIndex&&v.cricket);
+ return archived.concat(current);
 }
 function personalizedCricketWelcome(names){
  const parts=[pickFresh(['Bienvenue sur le Cricket ! Ici, il faut fermer les bonnes cibles avant de fanfaronner.','Place au Cricket : les marques comptent, les points aussi… et les excuses ne comptent jamais.'])];
