@@ -648,6 +648,7 @@ html,body{overscroll-behavior-y:contain;}
 
 
 .cricket-player-total{display:block;margin-top:3px;color:var(--lime);font-size:10px;font-weight:1000;line-height:1.1}body.matching #cricketPanel .cricket-player-total{font-size:10px;margin-top:2px}
+.cricketboard{scroll-behavior:smooth;touch-action:pan-x pan-y}body.matching #cricketPanel .cricketboard{grid-template-columns:42px repeat(2,minmax(112px,1fr))}
 /* CRICKET_COMPACT_TWO_TABLES : densité visuelle limitée au Cricket en écran de match */
 body.matching #cricketPanel:not(.hidden){padding:5px;margin:0;gap:4px}
 body.matching #cricketPanel .sectionhead{margin:0 0 2px;gap:5px}
@@ -1217,11 +1218,11 @@ function renderCricket(){
  $('cricketSummary').style.display='none';
  $('cricketPlayerTabs').style.display='none';
  const board=$('cricketBoard');
- board.style.gridTemplateColumns=`52px repeat(${columns.length},minmax(64px,1fr))`;
+ board.style.gridTemplateColumns=`52px repeat(${columns.length},minmax(112px,1fr))`;
  board.style.width='100%';
  board.style.overflowX='auto';
  const cells=[`<div class="cricketcell scorehead">CIBLE</div>`];
- columns.forEach(c=>{const total=variant==='nopoints'?'Sans points':`${c.score?.points??0} pts`;cells.push(`<div class="cricketcell playerhead scorehead"><strong>${esc(c.name)}</strong><span class="cricket-player-total">${total}</span></div>`)});
+ columns.forEach((c,i)=>{const total=variant==='nopoints'?'Sans points':`${c.score?.points??0} pts`;cells.push(`<div class="cricketcell playerhead scorehead" data-cricket-player-column="${i}"><strong>${esc(c.name)}</strong><span class="cricket-player-total">${total}</span></div>`)});
  keys.forEach(k=>{
   cells.push(`<div class="cricketcell scorehead">${k===25?'BULL':k}</div>`);
   columns.forEach(c=>{
@@ -1231,6 +1232,10 @@ function renderCricket(){
   });
  });
  board.innerHTML=cells.join('');
+ // Garde automatiquement la colonne du joueur actif dans la zone visible, avec défilement horizontal si nécessaire.
+ const activeColumn=match.teamMode?Math.max(0,match.teams.findIndex(t=>t.members.includes(match.active))):match.active;
+ const activeHeader=board.querySelector(`[data-cricket-player-column="${activeColumn}"]`);
+ if(activeHeader){const targetLeft=activeHeader.offsetLeft-(board.clientWidth-activeHeader.offsetWidth)/2;board.scrollLeft=Math.max(0,Math.min(targetLeft,board.scrollWidth-board.clientWidth));}
  $('cricketTargets').innerHTML=keys.map(k=>`<button class="btn secondary" type="button" onclick="cricketHit(${k},match.cricketMultiplier||1)">${k===25?'BULL':k}</button>`).join('');
  renderMatchCricketSlots();
  const help=$('cricketEntryHelp');
