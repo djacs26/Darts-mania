@@ -1519,7 +1519,16 @@ function finishCricketVisit(){
  const playerName=match.names[player];const cricketBete=cricketGrosseBeteComment(playerName,total,addedMarks);if(cricketBete)scoreLine+=' '+cricketBete;
  if(newlyClosed.length)scoreLine+=' Belle fermeture ! '+playerName+' met la pression sur la cible.';
  saveActiveMatch();renderMatch();
- const announcement=playerName+' : '+scoreLine+nextTurnAnnouncement(nextIndex);const seriousAnnouncement=playerName+'. '+(total>0?total+' points. ':'')+addedMarks+' marque(s) ajoutée(s). '+(newlyClosed.length?newlyClosed.length+' cible(s) fermée(s). ':'')+'Joueur suivant : '+match.names[nextIndex]+'.';speak(announcement,seriousAnnouncement);
+ const announcement=playerName+' : '+scoreLine+nextTurnAnnouncement(nextIndex);
+ const markDetails=keys.map(k=>({target:k,count:Math.max(0,Number(afterState?.marks?.[k]||0)-Number(before?.marks?.[k]||0))})).filter(x=>x.count>0).map(x=>(x.count===1?'une marque':' '+x.count+' marques')+' sur '+(x.target===25?'le Bull':'le '+x.target));
+ const seriousParts=[];
+ if(total>0)seriousParts.push(total+' points.');
+ if(markDetails.length)seriousParts.push(markDetails.join(', ')+'.');
+ else if(total===0)seriousParts.push('Aucune marque ajoutée.');
+ if(newlyClosed.length)seriousParts.push(newlyClosed.length===1?(newlyClosed[0]===25?'Le Bull est fermé.':'Le '+newlyClosed[0]+' est fermé.'):'Cibles fermées : '+newlyClosed.map(k=>k===25?'le Bull':k).join(', ')+'.');
+ seriousParts.push('Au tour de '+match.names[nextIndex]+'.');
+ const seriousAnnouncement=seriousParts.join(' ');
+ speak(announcement,seriousAnnouncement);
 }
 
 function undoCricketDart(){if(!match||match.game!=='Cricket')return;match.cricketMultiplier=1;document.querySelectorAll('[data-cmult]').forEach(b=>b.classList.remove('active'));const a=match.pendingCricket||[];if(!a.length){return undoVisit();}const last=a.pop();if(last.beforeAll)restoreCricketSnapshot(last.beforeAll);else{const {team,teamIndex}=cricketPlayerState();if(last.before){if(team){match.teamCricket[teamIndex]=JSON.parse(JSON.stringify(last.before));team.members.forEach(member=>match.cricket[member]=JSON.parse(JSON.stringify(last.before)));}else match.cricket[match.active]=JSON.parse(JSON.stringify(last.before));}}if(!a.length){match.pendingCricketBefore=null;match.pendingCricketTarget=null;}renderCricket();renderMatchCricketSlots();saveActiveMatch();}
