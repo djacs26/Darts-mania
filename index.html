@@ -684,6 +684,11 @@ body.matching #cricketPanel .cricket-player-viewport{flex:1 1 0;min-width:0;min-
 body.matching #cricketPanel .cricket-player-viewport::-webkit-scrollbar{display:none}
 body.matching #cricketPanel .cricket-player-grid{display:grid;grid-template-rows:repeat(8,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(112px,1fr);height:100%;min-height:0;gap:3px}
 body.matching #cricketPanel .cricket-target-column .cricketcell,body.matching #cricketPanel .cricket-player-grid .cricketcell{min-height:0;height:auto}
+/* Résultat Cricket visible et possibilité de relancer sans quitter l'écran */
+body.matching #cricketPanel .cricket-winner{margin:8px 0;padding:14px;border:2px solid #ffd166;border-radius:14px;background:#203e35;text-align:center}
+body.matching #cricketPanel .cricket-winner-title{font-size:20px;font-weight:1000;color:#fff;margin-bottom:12px}
+body.matching #cricketPanel .cricket-winner-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+body.matching #cricketPanel .cricket-winner-actions .btn{min-height:46px}
 /* Colonne des cibles fixe pendant le balayage horizontal des joueurs */
 body.matching #cricketPanel .cricketboard .cricket-target-fixed{position:sticky!important;left:0!important;z-index:4!important;background:#203e35!important;box-shadow:3px 0 5px #100d1b88}
 body.matching #cricketPanel .cricketboard .cricket-target-fixed:first-child{z-index:6!important}
@@ -820,7 +825,7 @@ body.matching #cricketPanel .cricket-bottom-actions .btn{min-height:34px;padding
   <div class="visit-actions"><button class="btn" type="button" onclick="submitVisit(false)">VALIDER LA VOLÉE</button><button class="btn secondary" type="button" onclick="undoDart()">↶ Fléchette</button><button class="btn secondary" type="button" onclick="undoVisit()">↶ Annuler volée</button></div>
   <div id="matchNotice" class="notice hidden"></div>
  </div>
- <div id="cricketPanel" class="section panel hidden"><div class="sectionhead"><h3>🦗 Cricket</h3><small class="muted" id="cricketVariantLabel">Classique</small></div><div id="cricketSummary" class="cricket-summary"></div><div id="cricketPlayerTabs" class="cricket-tabs" aria-label="Choisir le joueur"></div><div id="cricketBoard" class="cricketboard"></div><div class="cricket-entry"><div class="cricket-darts" id="cricketDartSlots"><div class="cricket-dart">Flèche 1<br>—</div><div class="cricket-dart">Flèche 2<br>—</div><div class="cricket-dart">Flèche 3<br>—</div></div><div class="cricket-mode-label">SIMPLE ×1 PAR DÉFAUT · choisir seulement si besoin :</div><div class="cricket-mults" aria-label="Choisir double ou triple"><button class="btn secondary" type="button" data-cmult="2" onclick="setCricketMultiplier(2)">DOUBLE ×2</button><button class="btn secondary" type="button" data-cmult="3" onclick="setCricketMultiplier(3)">TRIPLE ×3</button></div><div class="cricket-targets" id="cricketTargets"></div><div class="cricket-bottom-actions"><button class="btn secondary" type="button" onclick="undoCricketDart()">↶ Annuler fléchette</button><button class="btn secondary" type="button" onclick="undoCricketVisit()">↶ Annuler volée</button><button class="btn pink" type="button" onclick="cricketMiss()">RATÉ</button></div></div></div>
+ <div id="cricketPanel" class="section panel hidden"><div class="sectionhead"><h3>🦗 Cricket</h3><small class="muted" id="cricketVariantLabel">Classique</small></div><div id="cricketSummary" class="cricket-summary"></div><div id="cricketWinner" class="cricket-winner hidden" role="status" aria-live="polite"></div><div id="cricketPlayerTabs" class="cricket-tabs" aria-label="Choisir le joueur"></div><div id="cricketBoard" class="cricketboard"></div><div class="cricket-entry"><div class="cricket-darts" id="cricketDartSlots"><div class="cricket-dart">Flèche 1<br>—</div><div class="cricket-dart">Flèche 2<br>—</div><div class="cricket-dart">Flèche 3<br>—</div></div><div class="cricket-mode-label">SIMPLE ×1 PAR DÉFAUT · choisir seulement si besoin :</div><div class="cricket-mults" aria-label="Choisir double ou triple"><button class="btn secondary" type="button" data-cmult="2" onclick="setCricketMultiplier(2)">DOUBLE ×2</button><button class="btn secondary" type="button" data-cmult="3" onclick="setCricketMultiplier(3)">TRIPLE ×3</button></div><div class="cricket-targets" id="cricketTargets"></div><div class="cricket-bottom-actions"><button class="btn secondary" type="button" onclick="undoCricketDart()">↶ Annuler fléchette</button><button class="btn secondary" type="button" onclick="undoCricketVisit()">↶ Annuler volée</button><button class="btn pink" type="button" onclick="cricketMiss()">RATÉ</button></div></div></div>
  <details class="section panel visits-menu"><summary>📜 Historique des dernières volées <span class="pill" id="visitCount">0</span></summary><div class="sectionhead" style="margin-top:12px"><span class="muted">Historique du match</span><button class="btn secondary" onclick="undoVisit()">Annuler dernière</button></div><div id="visits" class="history muted">Les volées apparaîtront ici.</div></details>
 </section>
 
@@ -1048,7 +1053,31 @@ if(after===0&&!bust){if(team){team.legsWon++;team.members.forEach(member=>match.
 else{let rawPhrase=bust?bustCommentary(before,vals):commentary(total,after,vals);if(!bust&&darts.every(d=>d.kind==='single'&&d.value===20)&&Math.random()<0.22)rawPhrase+=' Twenty Boy !';const historical=!bust?personalizedScoreComment(match.names[i],total):'';if(historical)rawPhrase+=' '+historical;const teamBeteu=!bust?teamGrosseBeteComment(match.names[i],total):'';if(teamBeteu)rawPhrase+=' '+teamBeteu;const cleanPhrase=String(rawPhrase).replace(new RegExp('^\\s*'+total+'(?:\\s+points?)?\\s*[!,.:…—-]*\\s*','i'),'');let phrase=bust?'Score annulé : '+match.names[i]+' garde son score.':total+' points. '+cleanPhrase;const enteredCheckout=after<=180&&before>180;const isBig=total===180;if(!bust&&(enteredCheckout||isBig)){const recap=match.teamMode?match.teams.map(t=>t.name+' : '+t.remaining).join(', '):match.names.map((n,j)=>n+' : '+match.remaining[j]).join(', ');phrase+=' Récapitulatif : '+recap+'.'}toast(phrase);let scoreOnlyText=bust?'BEUSTE !':total+' points.';if(!bust&&(enteredCheckout||isBig)){const scoreRecap=match.teamMode?match.teams.map(t=>t.name+' : '+t.remaining).join(', '):match.names.map((n,j)=>n+' : '+match.remaining[j]).join(', ');scoreOnlyText+=' Récapitulatif : '+scoreRecap+'.'}const nextIndex=(i+1)%match.names.length;phrase+=nextTurnAnnouncement(nextIndex);scoreOnlyText+=nextTurnAnnouncement(nextIndex);speak(bust?'BEUSTE !'+nextTurnAnnouncement(nextIndex):phrase,scoreOnlyText);match.active=nextIndex}
 clearDarts();saveActiveMatch();renderMatch();renderAll()}finally{visitSubmissionLock=false}}
 
-function showWinner(w){if(match)match.lastAnnouncement='🏆 '+w+' a gagné le match.';$('matchNotice').classList.remove('hidden');$('matchNotice').innerHTML='🏆 <b>'+esc(w)+'</b> a gagné le match.';renderMatch();renderAll()}
+function showWinner(w){
+ if(match)match.lastAnnouncement='🏆 '+w+' a gagné le match.';
+ if(match&&match.game==='Cricket'){
+  const panel=$('cricketWinner');
+  if(panel){
+   panel.classList.remove('hidden');
+   panel.innerHTML='<div class="cricket-winner-title">🏆 '+esc(w)+' remporte la partie !</div><div class="cricket-winner-actions"><button class="btn" type="button" onclick="restartCricketMatch()">REJOUER</button><button class="btn secondary" type="button" onclick="show(\'home\')">ACCUEIL</button></div>';
+  }
+  const entry=document.querySelector('#cricketPanel .cricket-entry');
+  if(entry)entry.classList.add('hidden');
+  renderMatch();renderAll();return;
+ }
+ $('matchNotice').classList.remove('hidden');$('matchNotice').innerHTML='🏆 <b>'+esc(w)+'</b> a gagné le match.';renderMatch();renderAll();
+}
+function restartCricketMatch(){
+ if(!match||match.game!=='Cricket')return;
+ const old=match;
+ const keys=old.cricketKeys||cricketKeys();
+ const newState=()=>({marks:Object.fromEntries(keys.map(k=>[k,0])),points:0});
+ const teams=old.teamMode?(old.teams||[]).map(t=>({...t,remaining:0,legsWon:0})): [];
+ match={...old,id:'match-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),active:0,visits:[],finished:false,leg:1,legsWon:old.names.map(()=>0),remaining:old.names.map(()=>0),teams,cricket:old.names.map(()=>newState()),teamCricket:old.teamMode?teams.map(()=>newState()):[],pendingCricket:[],pendingCricketBefore:null,pendingCricketTarget:null,cricketMultiplier:1,lastAnnouncement:''};
+ const panel=$('cricketWinner');if(panel){panel.classList.add('hidden');panel.innerHTML='';}
+ const entry=document.querySelector('#cricketPanel .cricket-entry');if(entry)entry.classList.remove('hidden');
+ cricketViewPlayer=0;saveActiveMatch();showMatchView();renderMatch();renderAll();
+}
 const phraseHistory=[];
 function pickFresh(list){let choices=list.filter(x=>!phraseHistory.slice(-9).includes(x));if(!choices.length)choices=list;let p=choices[Math.floor(Math.random()*choices.length)];phraseHistory.push(p);if(phraseHistory.length>20)phraseHistory.shift();return p}
 function playerRecentVisits(){
