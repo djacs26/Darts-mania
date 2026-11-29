@@ -647,6 +647,7 @@ html,body{overscroll-behavior-y:contain;}
 @media(max-width:700px){#party.party-screen .party-next-menu{margin-top:7px;padding:7px 9px}#party.party-screen .party-next-menu summary{font-size:12px}#party.party-screen .party-upcoming-player{font-size:13px;padding:9px}}
 
 
+.cricket-player-total{display:block;margin-top:3px;color:var(--lime);font-size:10px;font-weight:1000;line-height:1.1}body.matching #cricketPanel .cricket-player-total{font-size:10px;margin-top:2px}
 /* CRICKET_COMPACT_TWO_TABLES : densité visuelle limitée au Cricket en écran de match */
 body.matching #cricketPanel:not(.hidden){padding:5px;margin:0;gap:4px}
 body.matching #cricketPanel .sectionhead{margin:0 0 2px;gap:5px}
@@ -1220,14 +1221,13 @@ function renderCricket(){
  board.style.width='100%';
  board.style.overflowX='auto';
  const cells=[`<div class="cricketcell scorehead">CIBLE</div>`];
- columns.forEach(c=>cells.push(`<div class="cricketcell playerhead scorehead">${esc(c.name)}</div>`));
+ columns.forEach(c=>{const total=variant==='nopoints'?'Sans points':`${c.score?.points??0} pts`;cells.push(`<div class="cricketcell playerhead scorehead"><strong>${esc(c.name)}</strong><span class="cricket-player-total">${total}</span></div>`)});
  keys.forEach(k=>{
   cells.push(`<div class="cricketcell scorehead">${k===25?'BULL':k}</div>`);
   columns.forEach(c=>{
    const marks=Math.min(3,(c.score?.marks?.[k]||0));
    const symbol=marks===0?'—':'✕'.repeat(marks);
-   const points=variant==='nopoints'?'—':(c.score?.points??0);
-   cells.push(`<div class="cricketcell ${marks>=3?'active':''}"><span class="cricket-mark">${symbol}</span><small>${marks}/3 marques</small><small class="cricket-points">${points} pts</small></div>`);
+   cells.push(`<div class="cricketcell ${marks>=3?'active':''}"><span class="cricket-mark">${symbol}</span><small>${marks}/3 marques</small></div>`);
   });
  });
  board.innerHTML=cells.join('');
