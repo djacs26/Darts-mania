@@ -968,7 +968,37 @@ function showMatchView(){document.body.classList.add('matching');document.queryS
 function toast(t){$('toast').textContent=t;$('toast').classList.remove('hidden');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),2600)}
 function availableFrenchVoices(){if(!('speechSynthesis'in window))return [];return window.speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('fr'))}
 function renderVoiceChoices(){const select=$('voiceChoice');if(!select)return;const previous=data.settings.voiceURI||'';const voices=availableFrenchVoices();select.innerHTML='<option value="">Voix française automatique</option>'+voices.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');select.value=voices.some(v=>v.voiceURI===previous)?previous:''}
-function speak(t,scoreOnlyText=''){if(data.settings.voice==='off'||!('speechSynthesis'in window))return;if(data.settings.voice==='scores'){t=scoreOnlyText;if(!t)return}if(!t)return;const synth=window.speechSynthesis;synth.cancel();const style=data.settings.speaker||'sarcastic';const rate=Number(data.settings.rate||1.04);const frenchVoices=availableFrenchVoices();const selected=frenchVoices.find(x=>x.voiceURI===data.settings.voiceURI);const frenchVoice=selected||frenchVoices.find(x=>x.lang.toLowerCase()==='fr-fr')||frenchVoices[0];const spoken=String(t);const parts=spoken.split(/(BEUSTE)/gi);parts.forEach(part=>{if(!part)return;const isBust=/^BEUSTE$/i.test(part);const u=new SpeechSynthesisUtterance(isBust?'Beuste':part);u.lang='fr-FR';u.rate=isBust?0.92:rate;u.pitch=isBust?1.0:(style==='sarcastic'?1.12:style==='stadium'?0.94:style==='marseille'?1.08:style==='funny'?1.2:style==='coach'?1.02:1.0);if(!isBust&&style==='stadium')u.rate*=0.96;if(!isBust&&style==='funny')u.rate*=1.06;if(frenchVoice)u.voice=frenchVoice;synth.speak(u)})}
+let lastSpokenAnnouncement='',lastSpokenAt=0;
+function speak(t,scoreOnlyText='',seriousText=''){
+ if(data.settings.voice==='off'||!('speechSynthesis'in window))return;
+ const serious=data.settings.voice==='scores';
+ const message=serious?(seriousText||scoreOnlyText):t;
+ if(!message)return;
+ const spoken=String(message).replace(/\s+/g,' ').trim();
+ if(!spoken)return;
+ const now=Date.now();
+ if(spoken===lastSpokenAnnouncement&&now-lastSpokenAt<3500)return;
+ lastSpokenAnnouncement=spoken;lastSpokenAt=now;
+ const synth=window.speechSynthesis;synth.cancel();
+ const style=data.settings.speaker||'sarcastic';
+ const rate=Number(data.settings.rate||1.04);
+ const frenchVoices=availableFrenchVoices();
+ const selected=frenchVoices.find(x=>x.voiceURI===data.settings.voiceURI);
+ const frenchVoice=selected||frenchVoices.find(x=>x.lang.toLowerCase()==='fr-fr')||frenchVoices[0];
+ const parts=spoken.split(/(BEUSTE)/gi);
+ parts.forEach(part=>{
+  if(!part)return;
+  const isBust=/^BEUSTE$/i.test(part);
+  const utterance=new SpeechSynthesisUtterance(isBust?'Beuste':part);
+  utterance.lang='fr-FR';
+  utterance.rate=isBust?0.92:rate;
+  utterance.pitch=isBust?1.0:(style==='sarcastic'?1.12:style==='stadium'?0.94:style==='marseille'?1.08:style==='funny'?1.2:style==='coach'?1.02:1.0);
+  if(!isBust&&style==='stadium')utterance.rate*=0.96;
+  if(!isBust&&style==='funny')utterance.rate*=1.06;
+  if(frenchVoice)utterance.voice=frenchVoice;
+  synth.speak(utterance);
+ });
+}
 let setupTeamNames=[];
 let setupTeamAssignments=[];
 function setupMatch(type){setupType=type||'501';$('gameType').value=setupType;$('startScore').value=setupType==='301'?'301':'501';const initialCount=Math.min(2,Math.max(1,data.players.length));$('playerCount').value=String(initialCount);setupOrder=data.players.slice(0,initialCount);setupTeamAssignments=setupOrder.map((_,i)=>Math.floor(i/2));setupTeamNames=[];$('teamMode').checked=false;$('teamSetup').classList.add('hidden');toggleGameOptions();updateCricketVariantHelp();renderSetupPlayers();renderTeamNames();show('setup')}
@@ -1044,7 +1074,7 @@ function cricketGrosseBeteComment(name,total,marks){
 }
 function personalizedScoreComment(name,score){const h=historicalVisitsFor(name);if(h.length<5)return '';const avg=h.reduce((a,v)=>a+(Number(v.total)||0),0)/h.length;const recent=h.slice(-6);const recentAvg=recent.reduce((a,v)=>a+(Number(v.total)||0),0)/recent.length;if(score>=100&&avg<45)return pickFresh([name+' nous sort enfin le grand jeu ! Les autres, ouvrez les yeux !',name+' vient de faire mentir les statistiques. Ça, c’est une réponse !']);if(score<=35&&avg>=85)return pickFresh(name+' d’habitude tu fais trembler la cible… les autres peuvent respirer pour cette fois !');if(score>=120&&recentAvg>=85)return pickFresh([name+' confirme sa grande forme. Les autres, accrochez-vous !',name+' enchaîne : la concurrence va devoir s’employer !']);if(score<=25&&avg<=35)return pickFresh([name+', les statistiques sont formelles : il va falloir s’entraîner !',name+', même tes anciennes parties demandent un peu plus de points !']);return '';}
 function teamGrosseBeteComment(name,score){const h=historicalVisitsFor(name);const avg=h.length?h.reduce((a,v)=>a+(Number(v.total)||0),0)/h.length:0;const recent=h.slice(-3);const recentAvg=recent.length?recent.reduce((a,v)=>a+(Number(v.total)||0),0)/recent.length:0;const proven=h.length>=5&&avg>=75;const hotForm=recent.length>=3&&recentAvg>=100;const exceptional=score>=140;if(!(proven||hotForm||exceptional)||score<100||Math.random()>=0.14)return '';return pickFresh([name+' ! Ça, c’est du niveau Team Grosse Beteu !',name+' sort le gros bras : un vrai membre de la Team Grosse Beteu !',name+' est en mission… La Team Grosse Beteu est dans la place !','Attention, '+name+' vient de rappeler pourquoi il est de la Team Grosse Beteu !']);}
-function beginMatch(){if(match&&!match.finished&&!confirm('Une partie est déjà en cours. La remplacer par une nouvelle partie ?'))return;const n=setupOrder.length,names=setupOrder.slice();if(n<1)return toast('Sélectionne au moins un joueur.');if(n>8)return toast('Maximum 8 joueurs par partie.');const game=String($('gameType').value||'501');setupType=game;const teamMode=!!$('teamMode').checked;if(!['501','301','Cricket'].includes(game))return toast('Choisis un mode de jeu valide avant de lancer.');if(teamMode&&n<4)return toast('Il faut au moins quatre joueurs pour former deux équipes.');if(teamMode&&n%2!==0)return toast('Pour jouer en équipes de deux, choisis un nombre pair de joueurs.');const startScore=game==='Cricket'?0:Number($('startScore').value);const cricketVariant=game==='Cricket'?($('cricketVariant')?.value||'standard'):'standard';const cricketKeys=cricketVariant==='drop10'?[10,9,8,7,6,5,25]:cricketVariant==='nobull'?[20,19,18,17,16,15]:[20,19,18,17,16,15,25];const newCricketState=()=>({marks:Object.fromEntries(cricketKeys.map(k=>[k,0])),points:0});let teams=[];if(teamMode){const count=n/2,groups=Array.from({length:count},(_,i)=>names.map((name,index)=>setupTeamAssignments[index]===i?index:-1).filter(index=>index>=0));if(groups.some(g=>g.length!==2))return toast('Chaque équipe doit contenir exactement deux joueurs. Répartis les joueurs avant de lancer.');teams=groups.map((members,i)=>({name:(setupTeamNames[i]||'').trim()||'Équipe '+(i+1),members,remaining:startScore,legsWon:0}));}match={id:'match-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),game,names,teamMode,teams,remaining:names.map(()=>startScore),active:0,visits:[],finished:false,leg:1,legsToWin:Math.ceil(Number($('legs').value)/2),legsWon:names.map(()=>0),startScore:startScore,outRule:$('outRule').value,cricketVariant,cricketKeys,cricket:names.map(()=>newCricketState()),teamCricket:teamMode?teams.map(()=>newCricketState()):[],pendingCricket:[],pendingCricketBefore:null,pendingCricketTarget:null,cricketMultiplier:1};saveActiveMatch();showMatchView();renderMatch();const welcome=game==='Cricket'?personalizedCricketWelcome(names):personalizedWelcome(names);speak(pickFresh(['Allez, c’est parti ! Faites chauffer les poignets.','La partie commence. On garde son calme et on vise juste.','À vous de jouer ! Que la meilleure main gagne.','En place ! La cible n’attend plus que vous.','Bon match à tous. Et que les fléchettes soient avec vous.'])+(welcome?' '+welcome:''));}
+function beginMatch(){if(match&&!match.finished&&!confirm('Une partie est déjà en cours. La remplacer par une nouvelle partie ?'))return;const n=setupOrder.length,names=setupOrder.slice();if(n<1)return toast('Sélectionne au moins un joueur.');if(n>8)return toast('Maximum 8 joueurs par partie.');const game=String($('gameType').value||'501');setupType=game;const teamMode=!!$('teamMode').checked;if(!['501','301','Cricket'].includes(game))return toast('Choisis un mode de jeu valide avant de lancer.');if(teamMode&&n<4)return toast('Il faut au moins quatre joueurs pour former deux équipes.');if(teamMode&&n%2!==0)return toast('Pour jouer en équipes de deux, choisis un nombre pair de joueurs.');const startScore=game==='Cricket'?0:Number($('startScore').value);const cricketVariant=game==='Cricket'?($('cricketVariant')?.value||'standard'):'standard';const cricketKeys=cricketVariant==='drop10'?[10,9,8,7,6,5,25]:cricketVariant==='nobull'?[20,19,18,17,16,15]:[20,19,18,17,16,15,25];const newCricketState=()=>({marks:Object.fromEntries(cricketKeys.map(k=>[k,0])),points:0});let teams=[];if(teamMode){const count=n/2,groups=Array.from({length:count},(_,i)=>names.map((name,index)=>setupTeamAssignments[index]===i?index:-1).filter(index=>index>=0));if(groups.some(g=>g.length!==2))return toast('Chaque équipe doit contenir exactement deux joueurs. Répartis les joueurs avant de lancer.');teams=groups.map((members,i)=>({name:(setupTeamNames[i]||'').trim()||'Équipe '+(i+1),members,remaining:startScore,legsWon:0}));}match={id:'match-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),game,names,teamMode,teams,remaining:names.map(()=>startScore),active:0,visits:[],finished:false,leg:1,legsToWin:Math.ceil(Number($('legs').value)/2),legsWon:names.map(()=>0),startScore:startScore,outRule:$('outRule').value,cricketVariant,cricketKeys,cricket:names.map(()=>newCricketState()),teamCricket:teamMode?teams.map(()=>newCricketState()):[],pendingCricket:[],pendingCricketBefore:null,pendingCricketTarget:null,cricketMultiplier:1};saveActiveMatch();showMatchView();renderMatch();const welcome=game==='Cricket'?personalizedCricketWelcome(names):personalizedWelcome(names);const opening=pickFresh(['Allez, c’est parti ! Faites chauffer les poignets.','La partie commence. On garde son calme et on vise juste.','À vous de jouer ! Que la meilleure main gagne.','En place ! La cible n’attend plus que vous.','Bon match à tous. Et que les fléchettes soient avec vous.'])+(welcome?' '+welcome:'');speak(opening,opening,'Partie de '+game+' commencée. Joueurs : '+names.join(', ')+'.');}
 
 function nextTurnAnnouncement(index){return index>=0&&index<match.names.length?" Au tour de "+match.names[index]+" !":""}
 function askAbandon(){if(confirm('Quitter l’écran du match ? Ta partie sera sauvegardée et tu pourras la reprendre depuis l’accueil.')){saveActiveMatch();show('home')}}
@@ -1148,7 +1178,7 @@ function showWinner(w,finalScore){
   if(targets)targets.querySelectorAll('button').forEach(b=>b.disabled=true);
   toast('🍆 🏆 '+w+' remporte le Cricket !');
   // L'annonce vocale est indépendante de l'affichage, et ne conditionne jamais la victoire.
-  try{ speakCricketVictory(victoryLine+' Score final : '+scoreLabel+'.'); }catch(error){console.warn('Voix de victoire indisponible',error);}
+  try{speak(victoryLine+' Score final : '+scoreLabel+'.',w+' remporte le Cricket. Score final : '+scoreLabel+'.');}catch(error){console.warn('Voix de victoire indisponible',error);}
   return;
  }
  match.lastAnnouncement='🏆 '+w+' a gagné le match.';
@@ -1168,7 +1198,7 @@ function restartCricketMatch(){
  cricketViewPlayer=0;saveActiveMatch();showMatchView();renderMatch();renderAll();
 }
 const phraseHistory=[];
-function pickFresh(list){let choices=list.filter(x=>!phraseHistory.slice(-9).includes(x));if(!choices.length)choices=list;let p=choices[Math.floor(Math.random()*choices.length)];phraseHistory.push(p);if(phraseHistory.length>20)phraseHistory.shift();return p}
+function pickFresh(list){const pool=Array.isArray(list)?list:[list];if(!pool.length)return '';const recent=phraseHistory.slice(-18);let choices=pool.filter(x=>!recent.includes(x));if(!choices.length)choices=pool.filter(x=>x!==phraseHistory[phraseHistory.length-1]);if(!choices.length)choices=pool;const picked=choices[Math.floor(Math.random()*choices.length)];phraseHistory.push(picked);if(phraseHistory.length>60)phraseHistory.splice(0,phraseHistory.length-60);return picked}
 function playerRecentVisits(){
  if(!match||!Array.isArray(match.visits))return [];
  return match.visits.slice(0,-1).filter(v=>v.player===match.active&&!v.bust&&!v.cricket).slice(-8);
@@ -1489,7 +1519,7 @@ function finishCricketVisit(){
  const playerName=match.names[player];const cricketBete=cricketGrosseBeteComment(playerName,total,addedMarks);if(cricketBete)scoreLine+=' '+cricketBete;
  if(newlyClosed.length)scoreLine+=' Belle fermeture ! '+playerName+' met la pression sur la cible.';
  saveActiveMatch();renderMatch();
- const announcement=playerName+' : '+scoreLine+nextTurnAnnouncement(nextIndex);speak(announcement,announcement);
+ const announcement=playerName+' : '+scoreLine+nextTurnAnnouncement(nextIndex);const seriousAnnouncement=playerName+'. '+(total>0?total+' points. ':'')+addedMarks+' marque(s) ajoutée(s). '+(newlyClosed.length?newlyClosed.length+' cible(s) fermée(s). ':'')+'Joueur suivant : '+match.names[nextIndex]+'.';speak(announcement,seriousAnnouncement);
 }
 
 function undoCricketDart(){if(!match||match.game!=='Cricket')return;match.cricketMultiplier=1;document.querySelectorAll('[data-cmult]').forEach(b=>b.classList.remove('active'));const a=match.pendingCricket||[];if(!a.length){return undoVisit();}const last=a.pop();if(last.beforeAll)restoreCricketSnapshot(last.beforeAll);else{const {team,teamIndex}=cricketPlayerState();if(last.before){if(team){match.teamCricket[teamIndex]=JSON.parse(JSON.stringify(last.before));team.members.forEach(member=>match.cricket[member]=JSON.parse(JSON.stringify(last.before)));}else match.cricket[match.active]=JSON.parse(JSON.stringify(last.before));}}if(!a.length){match.pendingCricketBefore=null;match.pendingCricketTarget=null;}renderCricket();renderMatchCricketSlots();saveActiveMatch();}
@@ -1631,8 +1661,8 @@ function startScoreVoice(target='match'){
 function addPlayer(){let n=$('newPlayer').value.trim();if(!n)return toast('Il faut un nom, champion.');if(data.players.length>=8)return toast('Maximum 8 joueurs.');if(data.players.some(x=>x.toLowerCase()===n.toLowerCase()))return toast('Ce joueur existe déjà.');data.players.push(n);$('newPlayer').value='';persist();toast(n+' rejoint l’arène !')}
 function removePlayer(i){if(data.players.length<=1)return toast('Il faut garder au moins un joueur.');if(!confirm('Supprimer ce profil ?'))return;data.players.splice(i,1);persist()}
 function renderPlayers(){$('playerList').innerHTML=data.players.map((p,i)=>`<div class="player"><span class="face">${['😎','🤡','🦊','🐼','🥷','🤠','👽','🦁'][i%8]}</span><span class="name">${esc(p)}</span><button class="btn secondary" onclick="removePlayer(${i})">Retirer</button></div>`).join('')}
-function addTraining(){let n=Number($('trainScore').value),exercise=$('exercise').value;if($('trainScore').value===''||!Number.isInteger(n)||n<0||n>180)return toast('Entre un score entre 0 et 180.');data.training.push({score:n,exercise,date:Date.now()});$('trainScore').value='';persist();let msg=n===180?'180 ! Le bras est chaud !':n<=25?'Petite volée… même la cible s’ennuie.':'Volée enregistrée. Continue !';$('trainingNotice').textContent=msg;$('trainingNotice').classList.remove('hidden');speak(msg)}
-function trainingPrompt(){let a=['Vise le double 16 pendant 10 volées.','Trois fléchettes dans le 20 : on y croit.','Travaille les triples 19 et 20 pendant 5 minutes.','Enchaîne les doubles 20, 16 et 10.','Fais une sortie en trois fléchettes.'];let t=a[Math.floor(Math.random()*a.length)];$('trainingNotice').textContent='🎯 DÉFI : '+t;$('trainingNotice').classList.remove('hidden');speak(t)}
+function addTraining(){let n=Number($('trainScore').value),exercise=$('exercise').value;if($('trainScore').value===''||!Number.isInteger(n)||n<0||n>180)return toast('Entre un score entre 0 et 180.');data.training.push({score:n,exercise,date:Date.now()});$('trainScore').value='';persist();let msg=n===180?'180 ! Le bras est chaud !':n<=25?'Petite volée… même la cible s’ennuie.':'Volée enregistrée. Continue !';$('trainingNotice').textContent=msg;$('trainingNotice').classList.remove('hidden');speak(msg,msg,'Entraînement enregistré. Score : '+n+' points. Exercice : '+exercise+'.')}
+function trainingPrompt(){let a=['Vise le double 16 pendant 10 volées.','Trois fléchettes dans le 20 : on y croit.','Travaille les triples 19 et 20 pendant 5 minutes.','Enchaîne les doubles 20, 16 et 10.','Fais une sortie en trois fléchettes.'];let t=a[Math.floor(Math.random()*a.length)];$('trainingNotice').textContent='🎯 DÉFI : '+t;$('trainingNotice').classList.remove('hidden');speak(t,t,'Défi d’entraînement : '+t)}
 let activePartyChallenge=null;
 let partyChallengeCompleted=[];
 let partySelectionDraft=Array.isArray(data.partyParticipants)?data.partyParticipants.slice(0,8):[];
@@ -1798,7 +1828,7 @@ function evaluatePartyChallenge(darts,total){
  }
  return {success:!!ok,message:ok?c.success:c.fail};
 }
-function testVoice(){speak('Bienvenue dans Darts Mania. Prépare ton bras, champion.')}
+function testVoice(){speak('Bienvenue dans Darts Mania. Prépare ton bras, champion.','Bienvenue dans DARTS MANIA.','Test vocal. DARTS MANIA est prête.')}
 function showTrophies(){const trophies=$('trophies');if(!trophies)return;let visits=data.matches.flatMap(m=>m.visits||[]),good=visits.filter(v=>!v.bust),best=good.length?Math.max(...good.map(v=>v.total)):0,low=good.filter(v=>v.total<=25).length,one80=good.filter(v=>v.total===180).length;let arr=[['🏆','Roi du 180',one80+' fois'],['🥴','Roi du 26',good.filter(v=>v.total===26).length+' fois'],['🧱','Roi du presque',low+' volées sous 26'],['🎯','Gros bras',best+' points record']];trophies.innerHTML=arr.map(a=>`<div class="tile"><div class="emoji">${a[0]}</div><b>${a[1]}</b><small>${a[2]}</small></div>`).join('')}
 function renderStats(){const statsMatches=data.matches.filter(m=>['501','301'].includes(String(m.game||'').trim()));let all=statsMatches.flatMap(m=>m.visits||[]),valid=all.filter(v=>!v.cricket),scoring=valid.filter(v=>!v.bust),totalDarts=valid.reduce((a,v)=>a+(v.dartsThrown||3),0),avg=totalDarts?scoring.reduce((a,v)=>a+v.total,0)/totalDarts*3:0,checkout=all.filter(v=>v.after===0&&!v.bust).length,low=valid.filter(v=>v.total<=25).length,best=valid.length?Math.max(...valid.map(v=>v.total)):0,one80=valid.filter(v=>v.total===180).length;$('homeMatches').textContent=statsMatches.length;$('home180').textContent=one80;$('homeAvg').textContent=avg?avg.toFixed(1):'—';$('statMatches').textContent=statsMatches.length;$('stat180').textContent=one80;$('statLow').textContent=low;$('statAvg').textContent=avg?avg.toFixed(1):'—';$('statBest').textContent=best||'—';$('statCheckout').textContent=checkout;$('trainCount').textContent=data.training.length;$('trainAvg').textContent=data.training.length?(data.training.reduce((a,x)=>a+x.score,0)/data.training.length).toFixed(1):'—';$('trainBest').textContent=data.training.length?Math.max(...data.training.map(x=>x.score)):'—';$('trainingHistory').innerHTML=data.training.slice(-8).reverse().map(x=>`<div class="historyitem"><span>${esc(x.exercise)}</span><b>${x.score}</b></div>`).join('')||'<span class="muted">Aucune séance enregistrée.</span>';$('matchHistory').innerHTML=statsMatches.slice().reverse().map(m=>`<div class="historyitem"><span>🏆 ${esc(m.winner)} · ${esc(m.game)}</span><small>${new Date(m.date).toLocaleDateString('fr-FR')}</small></div>`).join('')||'Aucun match 501/301 terminé.';$('homeRecent').innerHTML=statsMatches.length?statsMatches.slice(-3).reverse().map(m=>`<div class="historyitem"><span>${esc(m.winner)} · ${esc(m.game)}</span><small>${new Date(m.date).toLocaleDateString('fr-FR')}</small></div>`).join(''):'Pas encore de match 501/301.';$('playerStats').innerHTML=data.players.map(name=>{let pv=statsMatches.flatMap(m=>(m.visits||[]).filter(v=>m.names[v.player]===name));let scored=pv.filter(v=>!v.cricket);let darts=scored.reduce((a,v)=>a+(v.dartsThrown||3),0);let av=darts?scored.filter(v=>!v.bust).reduce((a,v)=>a+v.total,0)/darts*3:0;let wins=statsMatches.filter(m=>m.winner===name).length;return `<div class="historyitem"><span>${esc(name)} · ${wins} victoire(s)</span><b>${av?av.toFixed(1)+' / 3 flèches':'—'}</b></div>`}).join('')}
 function renderResumePanel(){const panel=$('resumePanel');if(!panel)return;panel.classList.toggle('hidden',!match||match.finished);if(match&&!match.finished)$('resumeSummary').textContent=match.game+' · '+match.names.join(' / ')+' · '+match.visits.length+' volée(s) enregistrée(s)';}
@@ -1894,11 +1924,10 @@ function clearPartyDarts(){clearTimeout(autoPartyTimer);['pd1','pd2','pd3'].forE
 let autoPartyTimer=null,partySubmissionLock=false;
 ['pd1','pd2','pd3'].forEach(id=>$(id).addEventListener('input',updatePartyCurrent));
 let partySpeechQueue=[],partySpeechPlaying=false;
-function speakPartyAnnouncement(text){
- // Même moteur vocal que le 501 : mêmes réglages, même voix, même gestion navigateur.
- // Une annonce complète par action évite une file d'attente qui peut rester bloquée sur Android.
+function speakPartyAnnouncement(text,seriousText=''){
+ // Même moteur vocal dans tous les modes ; la version factuelle est réservée au mode sérieux.
  if(!text)return;
- speak(String(text),String(text));
+ speak(String(text),String(seriousText||text),String(seriousText||text));
 }
 function addPartyScore(){
  if(partyWheelSpinning)return toast('Attends que la roue s’arrête pour commencer la volée.');
@@ -1939,7 +1968,7 @@ function addPartyScore(){
   const challengeComment=result.message|| (result.success?'Défi réussi !':'Défi raté.');
   const cleanChallengeComment=challengeComment.replace(/défi raté[.!]?/ig,'').replace(/\s+/g,' ').trim();
   const scoreText=total+' points.';
-  scoreSpeech=scoreText;
+  scoreSpeech=scoreText+' Défi '+(result.success?'réussi.':'non réussi.')+' '+(winnerName?winnerName+' remporte la partie.':roundFinished?'Nouveau défi pour tous.':'Joueur suivant : '+(participants.find(n=>!partyChallengeCompleted.includes(n))||name)+'.');
   clearTimeout(autoPartyTimer);
   ['pd1','pd2','pd3'].forEach(id=>$(id).value='');
   choosePartyMultiplier('S');
