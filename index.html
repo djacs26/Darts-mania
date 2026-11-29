@@ -1131,10 +1131,24 @@ function showWinner(w,finalScore){
   const notice=$('matchNotice');
   if(notice){
    notice.classList.remove('hidden');
-   notice.innerHTML='🍆 <b>'+esc(w)+'</b> REMPORTE LE CRICKET ! '+esc(victoryLine)+' <span style="color:#ffd166">Score : '+esc(scoreLabel)+'</span>';
+   notice.innerHTML='🍆 <b>'+esc(w)+'</b> REMPORTE LE CRICKET !';
   }
+  // Écran de victoire dédié : les commentaires ne doivent jamais retarder ni masquer le résultat.
+  const winnerPanel=$('cricketWinner');
+  const entry=document.querySelector('#cricketPanel .cricket-entry');
+  if(winnerPanel){
+   winnerPanel.classList.remove('hidden');
+   winnerPanel.innerHTML='<div class="cricket-winner-legend">🍆 🏆 '+esc(w)+' REMPORTE LE CRICKET !</div>'+
+    '<div class="cricket-winner-taunt">'+esc(victoryLine)+'</div>'+
+    '<div class="cricket-winner-praise">Score final : '+esc(scoreLabel)+'</div>'+
+    '<div class="cricket-winner-actions"><button class="btn" type="button" onclick="restartCricketMatch()">REJOUER</button><button class="btn secondary" type="button" onclick="show(\'home\')">ACCUEIL</button></div>';
+  }
+  if(entry)entry.classList.add('hidden');
+  const targets=$('cricketTargets');
+  if(targets)targets.querySelectorAll('button').forEach(b=>b.disabled=true);
   toast('🍆 🏆 '+w+' remporte le Cricket !');
-  speakCricketVictory(victoryLine+' Score final : '+scoreLabel+'.');
+  // L'annonce vocale est indépendante de l'affichage, et ne conditionne jamais la victoire.
+  try{ speakCricketVictory(victoryLine+' Score final : '+scoreLabel+'.'); }catch(error){console.warn('Voix de victoire indisponible',error);}
   return;
  }
  match.lastAnnouncement='🏆 '+w+' a gagné le match.';
@@ -1437,18 +1451,17 @@ function finishCricketVisit(){
  const player=Number(match.active),{team,teamIndex}=cricketPlayerState();
  const states=team?match.teamCricket:match.cricket;
  const currentIndex=team?teamIndex:player,currentState=states[currentIndex];
- const opponents=states.filter((_,i)=>i!==Number(currentIndex)),keys=cricketKeys();
- const allClosed=!!currentState&&keys.every(k=>(currentState.marks[k]||0)>=3);
- const rivalScores=opponents.map(x=>Number(x?.points)||0);
-  const enoughPoints=match.cricketVariant==='nopoints'||!rivalScores.length||(match.cricketVariant==='cutthroat'?Number(currentState?.points||0)<=Math.min(...rivalScores):Number(currentState?.points||0)>=Math.max(...rivalScores));
- const winner=allClosed&&enoughPoints;
+ const keys=cricketKeys();
+ // Une seule fonction décide de la victoire, pour éviter deux règles divergentes.
+ const winnerInfo=cricketGetWinner();
+ const winner=!!winnerInfo;
  // Une victoire est immédiate, même après la 1re ou la 2e fléchette. Sinon, on attend la 3e.
  if(darts.length<3&&!winner)return;
  const total=darts.reduce((n,d)=>n+(Number(d.awarded)||0),0),desc=darts.map(d=>d.label).join(' · '),before=match.pendingCricketBefore;
  match.visits.push({player,total,cricket:desc,beforeCricket:before,beforeCricketAll:darts[0]?.beforeAll||null,teamIndex,cricketDarts:darts.map(d=>({...d})),time:Date.now()});
  match.pendingCricket=[];match.pendingCricketBefore=null;match.pendingCricketTarget=null;match.cricketMultiplier=1;
  if(winner){
-  const winnerName=team?match.teams[currentIndex].name:match.names[currentIndex];
+  const winnerName=winnerInfo.name;
   match.finished=true;match.lastAnnouncement='🏆 '+winnerName+' a gagné le match.';
   data.matches.push({matchId:match.id,game:'Cricket',variant:match.cricketVariant,names:match.names.slice(),teamMode:!!match.teamMode,teams:match.teams?JSON.parse(JSON.stringify(match.teams)):[],winner:winnerName,visits:match.visits.slice(),date:new Date().toISOString()});
   persist();saveActiveMatch();
