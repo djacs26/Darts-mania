@@ -655,6 +655,14 @@ body.matching #match>.section.panel:has(#cricketPanel:not(.hidden)){flex:0 0 aut
 body.matching #match>.section.panel:has(#cricketPanel:not(.hidden)) #turnLabel{margin:0;font-size:10px;line-height:1.15}
 body.matching #match>.section.panel:has(#cricketPanel:not(.hidden)) #remainingNow{margin:2px auto;padding:4px 10px;font-size:15px;line-height:1.2}
 
+/* Cricket : colonne du joueur actif mise en évidence, grand compteur supérieur masqué */
+body.matching #match>.section.panel:has(#cricketPanel:not(.hidden)){flex:1;min-height:0;padding:0;background:transparent;border:0;box-shadow:none;gap:0}
+body.matching #match>.section.panel:has(#cricketPanel:not(.hidden)) #turnLabel,
+body.matching #match>.section.panel:has(#cricketPanel:not(.hidden)) #remainingNow{display:none!important}
+body.matching #cricketPanel:not(.hidden){flex:1;min-height:0;margin:0;padding:6px}
+body.matching #cricketPanel .cricket-current-column{background:#3b542b!important;border-color:var(--lime)!important;box-shadow:inset 0 0 0 1px var(--lime)}
+body.matching #cricketPanel .cricketcell.playerhead.cricket-current-column{background:#405d2c!important;color:#e4ff9b!important;outline:2px solid var(--lime);outline-offset:-2px}
+body.matching #cricketPanel .cricket-current-column .cricket-player-total{color:#e4ff9b}
 /* CRICKET_COMPACT_TWO_TABLES : densité visuelle limitée au Cricket en écran de match */
 body.matching #cricketPanel:not(.hidden){padding:5px;margin:0;gap:4px}
 body.matching #cricketPanel .sectionhead{margin:0 0 2px;gap:5px}
@@ -1228,13 +1236,14 @@ function renderCricket(){
  board.style.width='100%';
  board.style.overflowX='auto';
  const cells=[`<div class="cricketcell scorehead">CIBLE</div>`];
- columns.forEach((c,i)=>{const total=variant==='nopoints'?'Sans points':`${c.score?.points??0} pts`;cells.push(`<div class="cricketcell playerhead scorehead" data-cricket-player-column="${i}"><strong>${esc(c.name)}</strong><span class="cricket-player-total">${total}</span></div>`)});
+ columns.forEach((c,i)=>{const total=variant==='nopoints'?'Sans points':`${c.score?.points??0} pts`;const isCurrent=i===(match.teamMode?Math.max(0,match.teams.findIndex(t=>t.members.includes(match.active))):match.active);cells.push(`<div class="cricketcell playerhead scorehead ${isCurrent?'cricket-current-column':''}" data-cricket-player-column="${i}"><strong>${esc(c.name)}</strong><span class="cricket-player-total">${total}</span></div>`)});
  keys.forEach(k=>{
   cells.push(`<div class="cricketcell scorehead">${k===25?'BULL':k}</div>`);
-  columns.forEach(c=>{
+  columns.forEach((c,i)=>{
    const marks=Math.min(3,(c.score?.marks?.[k]||0));
    const symbol=marks===0?'—':'✕'.repeat(marks);
-   cells.push(`<div class="cricketcell ${marks>=3?'active':''}"><span class="cricket-mark">${symbol}</span><small>${marks}/3 marques</small></div>`);
+   const isCurrent=i===(match.teamMode?Math.max(0,match.teams.findIndex(t=>t.members.includes(match.active))):match.active);
+   cells.push(`<div class="cricketcell ${marks>=3?'active':''} ${isCurrent?'cricket-current-column':''}"><span class="cricket-mark">${symbol}</span><small>${marks}/3 marques</small></div>`);
   });
  });
  board.innerHTML=cells.join('');
