@@ -1284,7 +1284,7 @@ function makePartyNumberChallenge(n){
  else if([17,16,12,10,8].includes(n))task={label:'Touche le double '+n+' au moins une fois',test:d=>d.some(x=>x.kind==='double'&&partyBaseNumber(x)===n)};
  else if(n===14)task={label:'Marque au moins 28 points avec au moins une touche dans le 14',test:(d,t)=>t>=28&&d.some(x=>partyBaseNumber(x)===14)};
  else task={label:'Touche le secteur '+n+' au moins deux fois',test:d=>d.filter(x=>partyBaseNumber(x)===n).length>=2};
- return {id:'target-'+n,number:n,label:'🎯 Numéro '+n+' : '+task.label+(modifier?' — '+modifier.label:''),success:'Numéro '+n+' validé ! Bien joué.',fail:'Le numéro '+n+' résiste encore. Défi raté.',task,modifier};
+ return {id:'target-'+n,number:n,label:'Défi : '+task.label+(modifier?' — '+modifier.label:''),success:'Défi réussi ! Bien joué.',fail:'Défi raté !',task,modifier};
 }
 function clearPartySession(){
  try{localStorage.removeItem('dartsManiaPartySessionV1');}catch(error){console.warn('Suppression de la sauvegarde Mode Soirée impossible :',error);}
@@ -1359,7 +1359,7 @@ function spinChallenge(silentAnnouncement=false){
  setTimeout(()=>{
   partyWheelSpinning=false;if(wheel)wheel.classList.remove('spinning');if(spinButton)spinButton.disabled=false;
   $('challenge').textContent=activePartyChallenge.label+' — même défi pour tous les joueurs';
-  if(!silentAnnouncement)speakPartyAnnouncement(activePartyChallenge.label+' '+firstParticipant+', tu commences !');
+  if(!silentAnnouncement)speakPartyAnnouncement('Tac ! Et hop ! '+activePartyChallenge.label+' '+firstParticipant+', à toi de jouer !');
   savePartySession();
  },4300);
 }
