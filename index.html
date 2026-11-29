@@ -1061,16 +1061,25 @@ clearDarts();saveActiveMatch();renderMatch();renderAll()}finally{visitSubmission
 function showWinner(w){
  if(match)match.lastAnnouncement='🏆 '+w+' a gagné le match.';
  if(match&&match.game==='Cricket'){
+  const victoryLines=[
+   'Et c’est la victoire de '+w+' ! Quelle démonstration ! La TEAM GROSSE BEU-TEU vient encore de montrer qui commande sur la cible !',
+   w+' s’impose avec autorité ! Les adversaires n’ont rien pu faire : la TEAM GROSSE BEU-TEU est au sommet !',
+   'Quel patron, ce '+w+' ! Une victoire nette et sans bavure pour la TEAM GROSSE BEU-TEU ! Les autres, retour à l’entraînement !',
+   'La cible a parlé : '+w+' est le grand gagnant ! La TEAM GROSSE BEU-TEU frappe encore, les autres peuvent applaudir !',
+   'Attention, démonstration en cours ! '+w+' remporte la partie et la TEAM GROSSE BEU-TEU garde les commandes !',
+   'Personne ne l’arrête ! Bravo '+w+' ! Aujourd’hui, la TEAM GROSSE BEU-TEU fait la loi et les adversaires regardent !'
+  ];
+  const victoryLine=pickFresh(victoryLines);
   const cricketSection=$('cricketPanel');if(cricketSection)cricketSection.classList.remove('hidden');
   const panel=$('cricketWinner');
   if(panel){
    panel.classList.remove('hidden');panel.style.display='block';
-   panel.innerHTML='<div class="cricket-winner-title">🏆 '+esc(w)+' REMPORTE LA PARTIE !</div><div class="cricket-winner-praise">QUELLE DÉMONSTRATION, '+esc(w.toUpperCase())+' ! La classe, le talent et le sang-froid : ça, c’est du patron !</div><div class="cricket-winner-taunt">Les adversaires n’ont rien pu faire ! Aujourd’hui, c’est la TEAM GROSSE BEU-TEU qui commande sur la cible ! Les autres, rangez vos fléchettes et retournez vous entraîner !</div><div class="cricket-winner-legend">Y’a les joueurs… et y’a les patrons de la TEAM GROSSE BEU-TEU !</div><div class="cricket-winner-actions"><button class="btn" type="button" onclick="restartCricketMatch()">REJOUER</button><button class="btn secondary" type="button" onclick="show(\'home\')">ACCUEIL</button></div>';
+   panel.innerHTML='<div class="cricket-winner-title">🏆 '+esc(w)+' REMPORTE LA PARTIE !</div><div class="cricket-winner-praise">'+esc(victoryLine)+'</div><div class="cricket-winner-legend">Y’a les joueurs… et y’a les patrons de la TEAM GROSSE BEU-TEU !</div><div class="cricket-winner-actions"><button class="btn" type="button" onclick="restartCricketMatch()">REJOUER</button><button class="btn secondary" type="button" onclick="show(\'home\')">ACCUEIL</button></div>';
   }
   const entry=document.querySelector('#cricketPanel .cricket-entry');
   if(entry)entry.classList.add('hidden');
   renderMatch();renderAll();
-  try{speak('Et c’est la victoire de '+w+' ! Quelle démonstration ! Les adversaires n’ont rien pu faire ! Aujourd’hui, c’est la TEAM GROSSE BEU-TEU qui commande sur la cible ! Les autres, rangez vos fléchettes et retournez vous entraîner !');}catch(voiceError){console.warn('Annonce de victoire Cricket impossible :',voiceError);}
+  try{speak(victoryLine);}catch(voiceError){console.warn('Annonce de victoire Cricket impossible :',voiceError);}
   requestAnimationFrame(()=>{const winnerPanel=$('cricketWinner');if(winnerPanel)winnerPanel.scrollIntoView({behavior:'smooth',block:'center'});});
   return;
  }
@@ -1352,7 +1361,6 @@ function finishCricketVisit(){
   persist();saveActiveMatch();
   showWinner(winnerName);
   toast('🏆 '+winnerName+' a gagné le Cricket !');
-  speak(winnerName+' a gagné le match.','');
   return;
  }
  const nextIndex=(player+1)%match.names.length;match.active=nextIndex;
