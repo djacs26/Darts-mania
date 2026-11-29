@@ -1579,7 +1579,7 @@ function renderCricket(){
    event.preventDefault();
    const target=Number(button.dataset.cricketTarget);
    const multiplier=Number(match?.cricketMultiplier)||1;
-   try{cricketHit(target,multiplier)}catch(error){console.error('Erreur saisie Cricket',error);toast('Erreur Cricket : '+(error?.message||'saisie impossible'));}
+   try{cricketHit(target,multiplier)}catch(error){console.error('Erreur saisie Cricket',error);const detail=String(error?.stack||error?.message||error).split('\n').slice(0,4).join(' | ');toast('CRICKET DEBUG v41 : '+detail);}
   },{passive:false});
  });
  renderMatchCricketSlots();
