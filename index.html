@@ -1058,9 +1058,27 @@ if(after===0&&!bust){if(team){team.legsWon++;team.members.forEach(member=>match.
 else{let rawPhrase=bust?bustCommentary(before,vals):commentary(total,after,vals);if(!bust&&darts.every(d=>d.kind==='single'&&d.value===20)&&Math.random()<0.22)rawPhrase+=' Twenty Boy !';const historical=!bust?personalizedScoreComment(match.names[i],total):'';if(historical)rawPhrase+=' '+historical;const teamBeteu=!bust?teamGrosseBeteComment(match.names[i],total):'';if(teamBeteu)rawPhrase+=' '+teamBeteu;const cleanPhrase=String(rawPhrase).replace(new RegExp('^\\s*'+total+'(?:\\s+points?)?\\s*[!,.:…—-]*\\s*','i'),'');let phrase=bust?'Score annulé : '+match.names[i]+' garde son score.':total+' points. '+cleanPhrase;const enteredCheckout=after<=180&&before>180;const isBig=total===180;if(!bust&&(enteredCheckout||isBig)){const recap=match.teamMode?match.teams.map(t=>t.name+' : '+t.remaining).join(', '):match.names.map((n,j)=>n+' : '+match.remaining[j]).join(', ');phrase+=' Récapitulatif : '+recap+'.'}toast(phrase);let scoreOnlyText=bust?'BEUSTE !':total+' points.';if(!bust&&(enteredCheckout||isBig)){const scoreRecap=match.teamMode?match.teams.map(t=>t.name+' : '+t.remaining).join(', '):match.names.map((n,j)=>n+' : '+match.remaining[j]).join(', ');scoreOnlyText+=' Récapitulatif : '+scoreRecap+'.'}const nextIndex=(i+1)%match.names.length;phrase+=nextTurnAnnouncement(nextIndex);scoreOnlyText+=nextTurnAnnouncement(nextIndex);speak(bust?'BEUSTE !'+nextTurnAnnouncement(nextIndex):phrase,scoreOnlyText);match.active=nextIndex}
 clearDarts();saveActiveMatch();renderMatch();renderAll()}finally{visitSubmissionLock=false}}
 
-function showWinner(w){
- if(match)match.lastAnnouncement='🏆 '+w+' a gagné le match.';
- if(match&&match.game==='Cricket'){
+function speakCricketVictory(text){
+ if(!('speechSynthesis'in window)||!text)return false;
+ try{
+  const synth=window.speechSynthesis;
+  synth.cancel();
+  const voices=availableFrenchVoices();
+  const selected=voices.find(v=>v.voiceURI===data.settings.voiceURI);
+  const voice=selected||voices.find(v=>v.lang.toLowerCase()==='fr-fr')||voices[0];
+  const utterance=new SpeechSynthesisUtterance(String(text));
+  utterance.lang='fr-FR';
+  utterance.rate=Number(data.settings.rate||1.04);
+  utterance.pitch=(data.settings.speaker||'sarcastic')==='stadium'?0.94:1.08;
+  if(voice)utterance.voice=voice;
+  synth.speak(utterance);
+  return true;
+ }catch(error){console.warn('Annonce de victoire Cricket impossible :',error);return false;}
+}
+function showWinner(w,finalScore){
+ if(!match)return;
+ if(match.game==='Cricket'){
+  const scoreLabel=match.cricketVariant==='nopoints'||finalScore===null?'Sans points':(Number(finalScore)||0)+' points';
   const victoryLines=[
    'Et c’est la victoire de '+w+' ! Quelle démonstration ! La TEAM GROSSE BEU-TEU vient encore de montrer qui commande sur la cible !',
    w+' s’impose avec autorité ! Les adversaires n’ont rien pu faire : la TEAM GROSSE BEU-TEU est au sommet !',
@@ -1070,20 +1088,31 @@ function showWinner(w){
    'Personne ne l’arrête ! Bravo '+w+' ! Aujourd’hui, la TEAM GROSSE BEU-TEU fait la loi et les adversaires regardent !'
   ];
   const victoryLine=pickFresh(victoryLines);
-  const cricketSection=$('cricketPanel');if(cricketSection)cricketSection.classList.remove('hidden');
+  match.lastAnnouncement='🏆 '+w+' a gagné le Cricket — '+scoreLabel+'.';
+  // Actualiser l’écran d’abord, puis injecter le résultat en dernier.
+  renderMatch();
+  renderAll();
+  const cricketSection=$('cricketPanel');
+  if(cricketSection)cricketSection.classList.remove('hidden');
   const panel=$('cricketWinner');
   if(panel){
-   panel.classList.remove('hidden');panel.style.display='block';
-   panel.innerHTML='<div class="cricket-winner-title">🏆 '+esc(w)+' REMPORTE LA PARTIE !</div><div class="cricket-winner-praise">'+esc(victoryLine)+'</div><div class="cricket-winner-legend">Y’a les joueurs… et y’a les patrons de la TEAM GROSSE BEU-TEU !</div><div class="cricket-winner-actions"><button class="btn" type="button" onclick="restartCricketMatch()">REJOUER</button><button class="btn secondary" type="button" onclick="show(\'home\')">ACCUEIL</button></div>';
+   panel.innerHTML='<div class="cricket-winner-title">🏆 '+esc(w)+' REMPORTE LA PARTIE !</div><div class="cricket-winner-praise">'+esc(victoryLine)+'</div><div class="cricket-winner-legend">SCORE FINAL : '+esc(scoreLabel)+'<br>Y’a les joueurs… et y’a les patrons de la TEAM GROSSE BEU-TEU !</div><div class="cricket-winner-actions"><button class="btn" type="button" onclick="restartCricketMatch()">REJOUER</button><button class="btn secondary" type="button" onclick="show(\'home\')">ACCUEIL</button></div>';
+   panel.classList.remove('hidden');
+   panel.style.display='block';
+   panel.setAttribute('aria-live','assertive');
   }
   const entry=document.querySelector('#cricketPanel .cricket-entry');
   if(entry)entry.classList.add('hidden');
-  renderMatch();renderAll();
-  try{speak(victoryLine);}catch(voiceError){console.warn('Annonce de victoire Cricket impossible :',voiceError);}
+  const notice=$('matchNotice');
+  if(notice){notice.classList.remove('hidden');notice.textContent=match.lastAnnouncement;}
+  speakCricketVictory(victoryLine+' Score final : '+scoreLabel+'.');
   requestAnimationFrame(()=>{const winnerPanel=$('cricketWinner');if(winnerPanel)winnerPanel.scrollIntoView({behavior:'smooth',block:'center'});});
   return;
  }
- $('matchNotice').classList.remove('hidden');$('matchNotice').innerHTML='🏆 <b>'+esc(w)+'</b> a gagné le match.';renderMatch();renderAll();
+ match.lastAnnouncement='🏆 '+w+' a gagné le match.';
+ $('matchNotice').classList.remove('hidden');
+ $('matchNotice').innerHTML='🏆 <b>'+esc(w)+'</b> a gagné le match.';
+ renderMatch();renderAll();
 }
 function restartCricketMatch(){
  if(!match||match.game!=='Cricket')return;
@@ -1359,7 +1388,7 @@ function finishCricketVisit(){
   match.finished=true;match.lastAnnouncement='🏆 '+winnerName+' a gagné le match.';
   data.matches.push({matchId:match.id,game:'Cricket',variant:match.cricketVariant,names:match.names.slice(),teamMode:!!match.teamMode,teams:match.teams?JSON.parse(JSON.stringify(match.teams)):[],winner:winnerName,visits:match.visits.slice(),date:new Date().toISOString()});
   persist();saveActiveMatch();
-  showWinner(winnerName);
+  showWinner(winnerName, match.cricketVariant==='nopoints'?null:Number(currentState.points)||0);
   toast('🏆 '+winnerName+' a gagné le Cricket !');
   return;
  }
@@ -1408,7 +1437,7 @@ function recoverCricketVictory(){
  if(!data.matches.some(x=>x.matchId===match.id)){
   data.matches.push({matchId:match.id,game:'Cricket',variant:match.cricketVariant,names:match.names.slice(),teamMode:!!match.teamMode,teams:match.teams?JSON.parse(JSON.stringify(match.teams)):[],winner,visits:(match.visits||[]).slice(),date:new Date().toISOString()});
  }
- persist();saveActiveMatch();showWinner(winner);
+ persist();saveActiveMatch();showWinner(winner,match.cricketVariant==='nopoints'?null:points);
  toast('🏆 '+winner+' a gagné le Cricket !');
  return true;
 }
