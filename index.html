@@ -1929,25 +1929,44 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('beforeunload',()=>{try{savePartySession();}catch(e){}});
 async function checkForUpdates(){
  const button=$('updateAppButton');
+ const resetButton=()=>{if(button){button.disabled=false;button.textContent='🔄 METTRE À JOUR'}};
  if(button){button.disabled=true;button.textContent='VÉRIFICATION…'}
  try{
-  if('serviceWorker'in navigator){
-   const registration=await navigator.serviceWorker.getRegistration('./');
-   if(registration){
-    await registration.update();
-    const worker=registration.installing;
-    if(worker)await new Promise(resolve=>{
-     if(worker.state==='activated'||worker.state==='redundant')return resolve();
-     worker.addEventListener('statechange',()=>{if(worker.state==='activated'||worker.state==='redundant')resolve()});
-     setTimeout(resolve,8000);
-    });
-   }
+  if(!('serviceWorker'in navigator))throw new Error('Mise à jour automatique non prise en charge par ce navigateur.');
+  let registration=await navigator.serviceWorker.getRegistration('./');
+  if(!registration)registration=await navigator.serviceWorker.register('./sw.js');
+  let found=false,worker=null;
+  const onUpdateFound=()=>{found=true;worker=registration.installing;};
+  registration.addEventListener('updatefound',onUpdateFound);
+  await registration.update();
+  registration.removeEventListener('updatefound',onUpdateFound);
+  worker=worker||registration.installing||registration.waiting;
+  if(!found&&!worker){
+   toast('✅ DARTS MANIA est déjà à jour.');
+   resetButton();
+   return;
   }
-  toast('Vérification terminée. Rechargement de DARTS MANIA…');
-  setTimeout(()=>location.reload(),700);
+  if(!worker)throw new Error('La nouvelle version a été détectée mais son installation n’a pas démarré.');
+  if(worker.state!=='activated'){
+   await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>{cleanup();reject(new Error('Délai dépassé pendant l’installation de la mise à jour.'))},20000);
+    const onState=()=>{
+     if(worker.state==='activated'){cleanup();resolve()}
+     else if(worker.state==='redundant'){cleanup();reject(new Error('Le navigateur a refusé la nouvelle version.'))}
+    };
+    const cleanup=()=>{clearTimeout(timer);worker.removeEventListener('statechange',onState)};
+    worker.addEventListener('statechange',onState);
+    onState();
+   });
+  }
+  try{saveActiveMatch();savePartySession()}catch(saveError){console.warn('Sauvegarde avant mise à jour :',saveError)}
+  if(button)button.textContent='MISE À JOUR INSTALLÉE…';
+  toast('✅ Mise à jour installée. Rechargement de DARTS MANIA…');
+  setTimeout(()=>location.reload(),500);
  }catch(error){
-  toast('Vérification impossible. Vérifie ta connexion puis réessaie.');
-  if(button){button.disabled=false;button.textContent='🔄 METTRE À JOUR'}
+  console.error('Mise à jour DARTS MANIA impossible :',error);
+  toast(error.message||'Mise à jour impossible. Vérifie ta connexion puis réessaie.');
+  resetButton();
  }
 }
 // À chaque ouverture ou restauration de la page, afficher l'accueil. La partie reste sauvegardée et se reprend volontairement.
