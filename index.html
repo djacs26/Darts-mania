@@ -687,6 +687,9 @@ body.matching #cricketPanel .cricket-target-column .cricketcell,body.matching #c
 /* Résultat Cricket visible et possibilité de relancer sans quitter l'écran */
 body.matching #cricketPanel .cricket-winner{margin:8px 0;padding:14px;border:2px solid #ffd166;border-radius:14px;background:#203e35;text-align:center}
 body.matching #cricketPanel .cricket-winner-title{font-size:20px;font-weight:1000;color:#fff;margin-bottom:12px}
+body.matching #cricketPanel .cricket-winner-praise{font-size:15px;font-weight:1000;color:#b8f34a;line-height:1.35;margin:8px 0}
+body.matching #cricketPanel .cricket-winner-taunt{font-size:13px;font-weight:800;color:#fff;line-height:1.45;margin:7px 0}
+body.matching #cricketPanel .cricket-winner-legend{font-size:16px;font-weight:1000;color:#ffd166;margin:10px 0 14px}
 body.matching #cricketPanel .cricket-winner-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 body.matching #cricketPanel .cricket-winner-actions .btn{min-height:46px}
 /* Colonne des cibles fixe pendant le balayage horizontal des joueurs */
@@ -1059,7 +1062,7 @@ function showWinner(w){
   const panel=$('cricketWinner');
   if(panel){
    panel.classList.remove('hidden');
-   panel.innerHTML='<div class="cricket-winner-title">🏆 '+esc(w)+' remporte la partie !</div><div class="cricket-winner-actions"><button class="btn" type="button" onclick="restartCricketMatch()">REJOUER</button><button class="btn secondary" type="button" onclick="show(\'home\')">ACCUEIL</button></div>';
+   panel.innerHTML='<div class="cricket-winner-title">🏆 '+esc(w)+' REMPORTE LA PARTIE !</div><div class="cricket-winner-praise">BRAVO CHAMPION ! La classe, le talent, le sang-froid… Ça ne s’achète pas !</div><div class="cricket-winner-taunt">Pas tout le monde peut faire partie de la TEAM GROSSE BÊTE ! Les autres, vous pouvez ranger vos fléchettes et ravaler votre seum !</div><div class="cricket-winner-legend">Y’a les joueurs… et y’a les légendes.</div><div class="cricket-winner-actions"><button class="btn" type="button" onclick="restartCricketMatch()">REJOUER</button><button class="btn secondary" type="button" onclick="show(\'home\')">ACCUEIL</button></div>';
   }
   const entry=document.querySelector('#cricketPanel .cricket-entry');
   if(entry)entry.classList.add('hidden');
