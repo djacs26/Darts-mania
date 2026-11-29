@@ -676,6 +676,18 @@ body.matching #match>.section.panel:has(#cricketPanel:not(.hidden)){height:auto}
 body.matching #cricketPanel:not(.hidden){height:auto}
 
 
+
+/* Le conteneur Cricket doit réellement prendre la hauteur visible du navigateur */
+body.matching #match.active:has(#cricketPanel:not(.hidden)){
+ height:calc(100dvh - 12px)!important;
+ min-height:calc(100dvh - 12px)!important;
+}
+@supports not (height:100dvh){
+ body.matching #match.active:has(#cricketPanel:not(.hidden)){
+  height:calc(100vh - 12px)!important;
+  min-height:calc(100vh - 12px)!important;
+ }
+}
 /* CRICKET_FILL_AVAILABLE_HEIGHT : le tableau absorbe l'espace libre du téléphone */
 body.matching #cricketPanel:not(.hidden){
  display:flex!important;
