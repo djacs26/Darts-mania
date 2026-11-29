@@ -1322,8 +1322,8 @@ function cricketHit(target,mult){
  // Actualise immédiatement le tableau et les points après chaque fléchette.
  renderCricket();
  saveActiveMatch();
- // La victoire est contrôlée à la validation de la troisième fléchette.
- if(match.pendingCricket.length===3)finishCricketVisit();
+ // Vérifie la victoire après CHAQUE fléchette : une partie peut se terminer avant la fin de la volée.
+ finishCricketVisit();
 }
 
 function cricketMiss(){if(!match||match.game!=='Cricket'||match.finished)return;match.pendingCricket=match.pendingCricket||[];const beforeAll=cricketSnapshot();if(!match.pendingCricketBefore){const {state}=cricketPlayerState();match.pendingCricketBefore=JSON.parse(JSON.stringify(state));}match.pendingCricket.push({target:null,mult:0,label:'Raté',before:JSON.parse(JSON.stringify(cricketPlayerState().state)),beforeAll,awarded:0});match.cricketMultiplier=1;document.querySelectorAll('[data-cmult]').forEach(b=>b.classList.remove('active'));renderMatchCricketSlots();if(match.pendingCricket.length===3)finishCricketVisit();saveActiveMatch();}
@@ -1338,8 +1338,8 @@ function finishCricketVisit(){
  const allClosed=!!currentState&&keys.every(k=>(currentState.marks[k]||0)>=3);
  const enoughPoints=match.cricketVariant==='nopoints'||(match.cricketVariant==='cutthroat'?currentState.points<=Math.min(...opponents.map(x=>Number(x.points)||0)):currentState.points>=Math.max(...opponents.map(x=>Number(x.points)||0)));
  const winner=allClosed&&enoughPoints;
- // On valide d'abord les trois fléchettes, puis on contrôle la victoire sur l'état final actualisé.
- if(darts.length<3)return;
+ // Une victoire est immédiate, même après la 1re ou la 2e fléchette. Sinon, on attend la 3e.
+ if(darts.length<3&&!winner)return;
  const total=darts.reduce((n,d)=>n+(Number(d.awarded)||0),0),desc=darts.map(d=>d.label).join(' · '),before=match.pendingCricketBefore;
  match.visits.push({player,total,cricket:desc,beforeCricket:before,beforeCricketAll:darts[0]?.beforeAll||null,teamIndex,cricketDarts:darts.map(d=>({...d})),time:Date.now()});
  match.pendingCricket=[];match.pendingCricketBefore=null;match.pendingCricketTarget=null;match.cricketMultiplier=1;
