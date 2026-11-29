@@ -1273,11 +1273,12 @@ function makePartyNumberChallenge(n){
  let task;
  if(n===50)task={label:'Touche le bull (50) au moins une fois',test:d=>d.some(x=>x.kind==='doubleBull')};
  else if(n===25)task={label:'Touche le bull extérieur (25) au moins une fois',test:d=>d.some(x=>x.kind==='singleBull')};
- else if(n===20)task={label:'Touche le secteur 20 au moins une fois',test:d=>d.some(x=>partyBaseNumber(x)===20)};
- else if(n===19)task={label:'Touche le secteur 19 au moins une fois',test:d=>d.some(x=>partyBaseNumber(x)===19)};
- else if(n===18)task={label:'Touche le secteur 18 au moins une fois',test:d=>d.some(x=>partyBaseNumber(x)===18)};
- else if([17,16,12,10,8].includes(n))task={label:'Touche le secteur '+n+' au moins une fois',test:d=>d.some(x=>partyBaseNumber(x)===n)};
- else task={label:'Touche le secteur '+n+' au moins une fois',test:d=>d.some(x=>partyBaseNumber(x)===n)};
+ else if(n===20)task={label:'Touche deux fois le secteur 20 dans la volée',test:d=>d.filter(x=>partyBaseNumber(x)===20).length>=2};
+ else if(n===19)task={label:'Touche deux fois le secteur 19 dans la volée',test:d=>d.filter(x=>partyBaseNumber(x)===19).length>=2};
+ else if(n===18)task={label:'Marque au moins 36 points avec au moins une fléchette dans le 18',test:(d,t)=>t>=36&&d.some(x=>partyBaseNumber(x)===18)};
+ else if([17,16,12,10,8].includes(n))task={label:'Touche le double '+n+' au moins une fois',test:d=>d.some(x=>x.kind==='double'&&partyBaseNumber(x)===n)};
+ else if(n===14)task={label:'Marque au moins 28 points avec au moins une touche dans le 14',test:(d,t)=>t>=28&&d.some(x=>partyBaseNumber(x)===14)};
+ else task={label:'Touche deux fois le secteur '+n+' dans la même volée',test:d=>d.filter(x=>partyBaseNumber(x)===n).length>=2};
  return {id:'target-'+n,number:n,label:'Défi : '+task.label,success:'Défi réussi ! Bien joué.',fail:'Défi raté ! On retente au prochain tour.',task,modifier:null};
 }
 function clearPartySession(){
