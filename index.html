@@ -1094,6 +1094,7 @@ function showWinner(w,finalScore){
   match.cricketWinnerIndex=winnerIndex;
   match.cricketWinnerName=w;
   match.lastAnnouncement='🍆 🏆 '+w+' remporte le Cricket — '+scoreLabel+' !';
+  saveActiveMatch();
   // On reste sur le tableau Cricket : le gagnant est mis en évidence sans écran de victoire séparé.
   renderMatch();
   renderAll();
