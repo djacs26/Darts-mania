@@ -1444,10 +1444,11 @@ function cricketMiss(){
  if(match.pendingCricket.length===3)finishCricketVisit();
  else{renderMatchCricketSlots();saveActiveMatch();}
 }
-function renderMatchCricketSlots(){const a=match?.pendingCricket||[];const labels=[0,1,2].map(i=>`<div class="cricket-dart">Flèche ${i+1}<br>${a[i]?esc(a[i].label):'—'}</div>`);$('cricketDartSlots').innerHTML=labels.join('');}
+function renderMatchCricketSlots(){const slot=$('cricketDartSlots');if(!slot)return;const a=Array.isArray(match?.pendingCricket)?match.pendingCricket:[];const labels=[0,1,2].map(i=>`<div class="cricket-dart">Flèche ${i+1}<br>${a[i]?esc(a[i].label):'—'}</div>`);slot.innerHTML=labels.join('');}
 function finishCricketVisit(){
- const darts=match?.pendingCricket||[];
+ const darts=Array.isArray(match?.pendingCricket)?match.pendingCricket:[];
  if(!match||match.game!=='Cricket'||match.finished||!darts.length)return;
+ if(darts.length>3||darts.some(d=>!d||typeof d.label!=='string'))return toast('Volée Cricket invalide : vérifie les trois fléchettes.');
  const player=Number(match.active),{team,teamIndex}=cricketPlayerState();
  const states=team?match.teamCricket:match.cricket;
  const currentIndex=team?teamIndex:player,currentState=states[currentIndex];
