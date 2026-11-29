@@ -1520,18 +1520,6 @@ function recoverCricketVictory(){
  toast('🏆 '+winner+' a gagné le Cricket !');
  return true;
 }
-const cricketTargetsContainer=$('cricketTargets');
-if(cricketTargetsContainer&&!cricketTargetsContainer.dataset.clickBound){
- cricketTargetsContainer.dataset.clickBound='1';
- cricketTargetsContainer.addEventListener('click',event=>{
-  const button=event.target.closest('button[data-cricket-target]');
-  if(!button||!cricketTargetsContainer.contains(button))return;
-  event.preventDefault();
-  const target=Number(button.dataset.cricketTarget);
-  const multiplier=Number(match?.cricketMultiplier)||1;
-  cricketHit(target,multiplier);
- });
-}
 function renderCricket(){
  // Le rendu ne doit jamais terminer une partie : la victoire est validée
  // uniquement après l'enregistrement du lancer dans finishCricketVisit().
@@ -1585,6 +1573,15 @@ function renderCricket(){
  const activeHeader=playerGrid.querySelector(`[data-cricket-player-column="${activeColumn}"]`);
  if(activeHeader){const targetLeft=activeHeader.offsetLeft-(viewport.clientWidth-activeHeader.offsetWidth)/2;viewport.scrollLeft=Math.max(0,Math.min(targetLeft,viewport.scrollWidth-viewport.clientWidth));}
  $('cricketTargets').innerHTML=keys.map(k=>`<button class="btn secondary" type="button" data-cricket-target="${k}">${k===25?'BULL':k}</button>`).join('');
+ // Liaison directe après chaque création des boutons : aucun clic délégué ou inline à résoudre.
+ $('cricketTargets').querySelectorAll('button[data-cricket-target]').forEach(button=>{
+  button.addEventListener('click',event=>{
+   event.preventDefault();
+   const target=Number(button.dataset.cricketTarget);
+   const multiplier=Number(match?.cricketMultiplier)||1;
+   try{cricketHit(target,multiplier)}catch(error){console.error('Erreur saisie Cricket',error);toast('Erreur Cricket : '+(error?.message||'saisie impossible'));}
+  },{passive:false});
+ });
  renderMatchCricketSlots();
  const help=$('cricketEntryHelp');
  if(help)help.textContent='Tableau comparatif : tous les joueurs sont affichés en colonnes. La troisième fléchette valide la volée.';
