@@ -714,11 +714,8 @@ html,body{overscroll-behavior-y:contain;}
    <div class="party-title">👥 JOUEURS (<span id="partyPlayerCount">0</span>)</div>
    <details class="party-menu"><summary>⚙️ Gérer les participants <span>＋</span></summary>
     <label>Joueurs de cette partie (1 à 8)</label>
-    <div id="partySelectionTop" class="party-player-hint">Coche tes joueurs, puis valide ici pour appliquer la sélection.</div>
-    <button class="btn gold" id="partyValidateSelectionTop" type="button" onclick="validatePartyParticipants()">VALIDER LES JOUEURS SÉLECTIONNÉS</button>
     <div id="partyParticipantList" class="players section"><label class="player"><input type="checkbox" value="Lilian" onchange="togglePartyParticipant(this)" style="width:20px;height:20px"><span class="name">Lilian</span></label><label class="player"><input type="checkbox" value="Morgane" onchange="togglePartyParticipant(this)" style="width:20px;height:20px"><span class="name">Morgane</span></label><label class="player"><input type="checkbox" value="Momo" onchange="togglePartyParticipant(this)" style="width:20px;height:20px"><span class="name">Momo</span></label><label class="player"><input type="checkbox" value="Séverine" onchange="togglePartyParticipant(this)" style="width:20px;height:20px"><span class="name">Séverine</span></label><label class="player"><input type="checkbox" value="Julien" onchange="togglePartyParticipant(this)" style="width:20px;height:20px"><span class="name">Julien</span></label><label class="player"><input type="checkbox" value="Pascal" onchange="togglePartyParticipant(this)" style="width:20px;height:20px"><span class="name">Pascal</span></label><label class="player"><input type="checkbox" value="Camille" onchange="togglePartyParticipant(this)" style="width:20px;height:20px"><span class="name">Camille</span></label><label class="player"><input type="checkbox" value="Lucas" onchange="togglePartyParticipant(this)" style="width:20px;height:20px"><span class="name">Lucas</span></label><label class="player"><input type="checkbox" value="Alex" onchange="togglePartyParticipant(this)" style="width:20px;height:20px"><span class="name">Alex</span></label><label class="player"><input type="checkbox" value="Marc" onchange="togglePartyParticipant(this)" style="width:20px;height:20px"><span class="name">Marc</span></label><label class="player"><input type="checkbox" value="Romain" onchange="togglePartyParticipant(this)" style="width:20px;height:20px"><span class="name">Romain</span></label><label class="player"><input type="checkbox" value="chonchon" onchange="togglePartyParticipant(this)" style="width:20px;height:20px"><span class="name">chonchon</span></label><label class="player"><input type="checkbox" value="ben" onchange="togglePartyParticipant(this)" style="width:20px;height:20px"><span class="name">ben</span></label><label class="player"><input type="checkbox" value="Antho" onchange="togglePartyParticipant(this)" style="width:20px;height:20px"><span class="name">Antho</span></label><label class="player"><input type="checkbox" value="joueur 1" onchange="togglePartyParticipant(this)" style="width:20px;height:20px"><span class="name">joueur 1</span></label><label class="player"><input type="checkbox" value="joueur 2" onchange="togglePartyParticipant(this)" style="width:20px;height:20px"><span class="name">joueur 2</span></label><label class="player"><input type="checkbox" value="joueur 3" onchange="togglePartyParticipant(this)" style="width:20px;height:20px"><span class="name">joueur 3</span></label><label class="player"><input type="checkbox" value="joueur 4" onchange="togglePartyParticipant(this)" style="width:20px;height:20px"><span class="name">joueur 4</span></label></div>
-    <div id="partySelectionStatus" class="party-player-hint">Coche de 1 à 8 joueurs, puis valide la sélection.</div>
-    <button class="btn gold" id="partyValidateSelection" type="button" onclick="validatePartyParticipants()">VALIDER LES JOUEURS SÉLECTIONNÉS</button>
+    <div id="partySelectionStatus" class="party-player-hint">La sélection s'applique immédiatement au compteur, à la roue et au classement.</div>
     <label>Score à atteindre</label><select class="field" id="partyTarget"><option value="10" selected>10 points</option><option value="20">20 points</option></select>
     <button class="btn secondary" type="button" onclick="resetPartyScores()">↻ Remettre les scores à zéro</button>
    </details>
@@ -1337,7 +1334,6 @@ function spinChallenge(silentAnnouncement=false){
  if(activePartyChallenge)return toast('Un défi est déjà en cours.');
  if(partyWheelSpinning)return;
  const participants=getPartyParticipants();
- if(partySelectionDirty)return toast('Valide d’abord ta sélection de joueurs.');
  if(participants.length<1)return toast('Choisis au moins un joueur dans le menu des participants.');
  const target=Number(data.partyTarget)||10;
  if(participants.some(n=>Number((data.partyChallengePoints||{})[n])>=target))return toast('La partie est gagnée. Remets les compteurs à zéro pour recommencer.');
@@ -1394,9 +1390,16 @@ function getPartyParticipants(){const roster=getPartyRoster();return Array.isArr
 function togglePartyParticipant(input){
  if(activePartyChallenge||partyWheelSpinning){input.checked=!input.checked;return toast('Termine le défi en cours avant de modifier les joueurs.');}
  const list=$('partyParticipantList');
- const draft=list?[...list.querySelectorAll('input[type="checkbox"]:checked')].map(box=>box.value):[];
- if(draft.length>8){input.checked=false;return toast('Maximum : 8 joueurs par partie.');}
- partySelectionDraft=draft;partySelectionDirty=true;renderPartyScores();
+ const selected=list?[...list.querySelectorAll('input[type="checkbox"]:checked')].map(box=>box.value):[];
+ if(selected.length>8){input.checked=false;return toast('Maximum : 8 joueurs par partie.');}
+ if(selected.length===0){input.checked=true;return toast('Garde au moins un joueur pour cette partie.');}
+ data.partyParticipants=[...new Set(selected.filter(name=>PARTY_ROSTER.includes(name)))];
+ data.partyParticipantsConfigured=true;
+ partySelectionDraft=data.partyParticipants.slice();partySelectionDirty=false;partyChallengeCompleted=[];
+ clearPartySession();
+ localStorage.setItem('dartsManiaV2',JSON.stringify(data));
+ renderPartyScores();
+ toast(data.partyParticipants.length+' joueur(s) sélectionné(s).');
 }
 function validatePartyParticipants(){
  if(activePartyChallenge||partyWheelSpinning)return toast('Termine le défi en cours avant de changer les participants.');
@@ -1427,15 +1430,11 @@ function updatePartyTurnLabels(){
 }
 function renderPartyScores(){
  const participants=getPartyParticipants(),list=$('partyParticipantList');
- const displayed=partySelectionDirty?partySelectionDraft:participants;
- if($('partyPlayerCount'))$('partyPlayerCount').textContent=displayed.length;
- const spinButton=document.querySelector('.party-spin');if(spinButton)spinButton.disabled=participants.length===0||partySelectionDirty||partyWheelSpinning;
- if(list)list.querySelectorAll('input[type="checkbox"]').forEach(input=>{input.checked=displayed.includes(input.value);input.disabled=!!activePartyChallenge||partyWheelSpinning;});
- const validateButtons=[$('partyValidateSelection'),$('partyValidateSelectionTop')].filter(Boolean);
- validateButtons.forEach(button=>{button.disabled=!!activePartyChallenge||partyWheelSpinning||!partySelectionDirty;button.textContent=partySelectionDirty?'VALIDER '+displayed.length+' JOUEUR(S)':'SÉLECTION VALIDÉE';});
- const topStatus=$('partySelectionTop');if(topStatus)topStatus.textContent=partySelectionDirty?'Sélection en attente : '+displayed.length+' joueur(s). Valide ici pour appliquer cette liste.':participants.length+' joueur(s) validé(s).';
+ if($('partyPlayerCount'))$('partyPlayerCount').textContent=participants.length;
+ const spinButton=document.querySelector('.party-spin');if(spinButton)spinButton.disabled=participants.length===0||partyWheelSpinning;
+ if(list)list.querySelectorAll('input[type="checkbox"]').forEach(input=>{input.checked=participants.includes(input.value);input.disabled=!!activePartyChallenge||partyWheelSpinning;});
  const status=$('partySelectionStatus');
- if(status)status.textContent=partySelectionDirty?'Sélection en attente : '+displayed.length+' joueur(s). Valide pour appliquer cette liste à la roue.':participants.length+' joueur(s) validé(s). La roue utilisera uniquement cette sélection.';
+ if(status)status.textContent=participants.length+' joueur(s) sélectionné(s). La roue et le classement utilisent immédiatement cette même liste.';
  const select=$('partyPlayer');if(select){const current=select.value;select.innerHTML=participants.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');if(participants.includes(current))select.value=current;select.disabled=!!activePartyChallenge;}
  updatePartyTurnLabels();
  const target=Number(data.partyTarget)||10;if($('partyTarget'))$('partyTarget').value=String(target);
