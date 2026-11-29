@@ -674,6 +674,29 @@ body.matching #match:has(#cricketPanel:not(.hidden))>.section.panel:has(#remaini
 body.matching #match:has(#cricketPanel:not(.hidden)){min-height:0!important;height:auto}
 body.matching #match>.section.panel:has(#cricketPanel:not(.hidden)){height:auto}
 body.matching #cricketPanel:not(.hidden){height:auto}
+
+/* Cricket mobile : utiliser l'espace inférieur pour agrandir les informations utiles */
+body.matching #cricketPanel .cricketcell{min-height:44px;padding:6px 2px;font-size:13px}
+body.matching #cricketPanel .cricketcell.playerhead{min-height:44px;padding:5px 5px;font-size:11px;line-height:1.15}
+body.matching #cricketPanel .cricketcell small{font-size:10px;line-height:1.15;margin-top:3px}
+body.matching #cricketPanel .cricket-mark{font-size:20px;line-height:1.05}
+body.matching #cricketPanel .cricket-player-total{font-size:12px;color:#ffd166!important;font-weight:1000;margin-top:3px}
+body.matching #cricketPanel .cricketcell.cricket-current-player{background:#203e35!important;border:2px solid #55b7ff!important;color:#ffffff!important;box-shadow:inset 0 0 0 1px #55b7ff}
+body.matching #cricketPanel .cricket-current-player .cricket-player-total{color:#ffd166!important}
+body.matching #cricketPanel .cricket-dart{min-height:40px;padding:6px 3px;font-size:12px}
+body.matching #cricketPanel .cricket-mode-label{font-size:10px;line-height:1.2;margin:2px 0}
+body.matching #cricketPanel .cricket-mults button{min-height:44px;font-size:13px}
+body.matching #cricketPanel .cricket-targets button{min-height:45px;font-size:16px}
+body.matching #cricketPanel .cricket-bottom-actions .btn{min-height:40px;font-size:10px;padding:6px 3px}
+@media(max-height:740px){
+ body.matching #cricketPanel .cricketcell{min-height:38px;padding:4px 2px}
+ body.matching #cricketPanel .cricketcell.playerhead{min-height:38px}
+ body.matching #cricketPanel .cricket-mark{font-size:17px}
+ body.matching #cricketPanel .cricket-dart{min-height:34px}
+ body.matching #cricketPanel .cricket-mults button{min-height:38px}
+ body.matching #cricketPanel .cricket-targets button{min-height:38px;font-size:14px}
+ body.matching #cricketPanel .cricket-bottom-actions .btn{min-height:34px;font-size:9px}
+}
 /* CRICKET_COMPACT_TWO_TABLES : densité visuelle limitée au Cricket en écran de match */
 body.matching #cricketPanel:not(.hidden){padding:5px;margin:0;gap:4px}
 body.matching #cricketPanel .sectionhead{margin:0 0 2px;gap:5px}
