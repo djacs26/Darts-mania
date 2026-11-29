@@ -1361,7 +1361,7 @@ function cricketHit(target,mult){
  // Vérifier la victoire immédiatement après la mise à jour des marques,
  // avant tout rendu ou sauvegarde.
  finishCricketVisit();
- if(match.finished)return;
+ if(match.finished||!match.pendingCricket?.length)return;
  renderMatchCricketSlots();
  renderCricket();
  saveActiveMatch();
