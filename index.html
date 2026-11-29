@@ -690,6 +690,9 @@ body.matching #cricketPanel .cricket-winner-title{font-size:20px;font-weight:100
 body.matching #cricketPanel .cricket-bull-highlight{background:#6a3e12!important;color:#ffe36b!important;border:2px solid #ffd166!important;box-shadow:0 0 0 2px #ffd16666,0 0 14px #ffd166aa!important;animation:cricketBullPulse 1.15s ease-in-out infinite alternate}
 @keyframes cricketBullPulse{from{filter:brightness(1)}to{filter:brightness(1.55)}}
 body.matching #cricketPanel .cricket-winner-praise{font-size:15px;font-weight:1000;color:#b8f34a;line-height:1.35;margin:8px 0}
+body.matching #cricketPanel .cricket-victory-player{background:linear-gradient(135deg,#542044,#3c263f)!important;border:2px solid #ff68b5!important;color:#fff!important;box-shadow:inset 0 0 0 1px #ffb2d8,0 0 12px #ff68b588!important;animation:cricketWinnerPulse 1.1s ease-in-out infinite alternate}
+body.matching #cricketPanel .cricket-victory-player .cricket-player-total{color:#ffd166!important}
+@keyframes cricketWinnerPulse{from{filter:brightness(1)}to{filter:brightness(1.35)}}
 body.matching #cricketPanel .cricket-winner-taunt{font-size:13px;font-weight:800;color:#fff;line-height:1.45;margin:7px 0}
 body.matching #cricketPanel .cricket-winner-legend{font-size:16px;font-weight:1000;color:#ffd166;margin:10px 0 14px}
 body.matching #cricketPanel .cricket-winner-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -1078,35 +1081,29 @@ function speakCricketVictory(text){
 function showWinner(w,finalScore){
  if(!match)return;
  if(match.game==='Cricket'){
-  const scoreLabel=match.cricketVariant==='nopoints'||finalScore===null?'Sans points':(Number(finalScore)||0)+' points';
+  const scoreLabel=match.cricketVariant==='nopoints'||finalScore===null?'sans points':(Number(finalScore)||0)+' points';
   const victoryLines=[
-   'Et c’est la victoire de '+w+' ! Quelle démonstration ! La TEAM GROSSE BEU-TEU vient encore de montrer qui commande sur la cible !',
-   w+' s’impose avec autorité ! Les adversaires n’ont rien pu faire : la TEAM GROSSE BEU-TEU est au sommet !',
-   'Quel patron, ce '+w+' ! Une victoire nette et sans bavure pour la TEAM GROSSE BEU-TEU ! Les autres, retour à l’entraînement !',
-   'La cible a parlé : '+w+' est le grand gagnant ! La TEAM GROSSE BEU-TEU frappe encore, les autres peuvent applaudir !',
-   'Attention, démonstration en cours ! '+w+' remporte la partie et la TEAM GROSSE BEU-TEU garde les commandes !',
-   'Personne ne l’arrête ! Bravo '+w+' ! Aujourd’hui, la TEAM GROSSE BEU-TEU fait la loi et les adversaires regardent !'
+   'Et voilà, '+w+' ferme le Bull et remporte le Cricket ! Les autres peuvent garder le sourire… mais pas la victoire !',
+   'Victoire de '+w+' ! La cible est fermée, le score est devant : les copains peuvent ravaler leur seum !',
+   w+' gagne le Cricket ! Propre, net et sans bavure. Les autres, vous étiez venus pour jouer ou pour regarder ?',
+   'C’est terminé ! '+w+' met tout le monde d’accord. Les fléchettes sont rangées pour les poursuivants !',
+   'Bravo '+w+' ! Toutes les cibles sont fermées et les points sont suffisants. Les autres peuvent applaudir !'
   ];
   const victoryLine=pickFresh(victoryLines);
-  match.lastAnnouncement='🏆 '+w+' a gagné le Cricket — '+scoreLabel+'.';
-  // Actualiser l’écran d’abord, puis injecter le résultat en dernier.
+  const winnerIndex=match.teamMode?(match.teams||[]).findIndex(t=>t.name===w):(match.names||[]).indexOf(w);
+  match.cricketWinnerIndex=winnerIndex;
+  match.cricketWinnerName=w;
+  match.lastAnnouncement='🍆 🏆 '+w+' remporte le Cricket — '+scoreLabel+' !';
+  // On reste sur le tableau Cricket : le gagnant est mis en évidence sans écran de victoire séparé.
   renderMatch();
   renderAll();
-  const cricketSection=$('cricketPanel');
-  if(cricketSection)cricketSection.classList.remove('hidden');
-  const panel=$('cricketWinner');
-  if(panel){
-   panel.innerHTML='<div class="cricket-winner-title">🏆 '+esc(w)+' REMPORTE LA PARTIE !</div><div class="cricket-winner-praise">'+esc(victoryLine)+'</div><div class="cricket-winner-legend">SCORE FINAL : '+esc(scoreLabel)+'<br>Y’a les joueurs… et y’a les patrons de la TEAM GROSSE BEU-TEU !</div><div class="cricket-winner-actions"><button class="btn" type="button" onclick="restartCricketMatch()">REJOUER</button><button class="btn secondary" type="button" onclick="show(\'home\')">ACCUEIL</button></div>';
-   panel.classList.remove('hidden');
-   panel.style.display='block';
-   panel.setAttribute('aria-live','assertive');
-  }
-  const entry=document.querySelector('#cricketPanel .cricket-entry');
-  if(entry)entry.classList.add('hidden');
   const notice=$('matchNotice');
-  if(notice){notice.classList.remove('hidden');notice.textContent=match.lastAnnouncement;}
+  if(notice){
+   notice.classList.remove('hidden');
+   notice.innerHTML='🍆 <b>'+esc(w)+'</b> REMPORTE LE CRICKET ! '+esc(victoryLine)+' <span style="color:#ffd166">Score : '+esc(scoreLabel)+'</span>';
+  }
+  toast('🍆 🏆 '+w+' remporte le Cricket !');
   speakCricketVictory(victoryLine+' Score final : '+scoreLabel+'.');
-  requestAnimationFrame(()=>{const winnerPanel=$('cricketWinner');if(winnerPanel)winnerPanel.scrollIntoView({behavior:'smooth',block:'center'});});
   return;
  }
  match.lastAnnouncement='🏆 '+w+' a gagné le match.';
@@ -1477,11 +1474,13 @@ function renderCricket(){
  const playerColumns=columns.map((c,i)=>{
   const total=variant==='nopoints'?'Sans points':`${c.score?.points??0} pts`;
   const isCurrent=i===(match.teamMode?Math.max(0,match.teams.findIndex(t=>t.members.includes(match.active))):match.active);
-  const cells=[`<div class="cricketcell playerhead scorehead ${isCurrent?'cricket-current-player':''}" data-cricket-player-column="${i}"><strong>${esc(c.name)}</strong><span class="cricket-player-total">${total}</span></div>`];
+  const isWinner=match.finished&&Number(match.cricketWinnerIndex)===i;
+  const winnerClass=isWinner?'cricket-victory-player':'';
+  const cells=[`<div class="cricketcell playerhead scorehead ${isWinner?winnerClass:(isCurrent?'cricket-current-player':'')}" data-cricket-player-column="${i}"><strong>${esc(c.name)}${isWinner?' 🍆':''}</strong><span class="cricket-player-total">${total}</span></div>`];
   keys.forEach(k=>{
    const marks=Math.min(3,(c.score?.marks?.[k]||0));
    const symbol=marks===0?'—':'✕'.repeat(marks);
-   cells.push(`<div class="cricketcell ${marks>=3?'active':''}"><span class="cricket-mark">${symbol}</span><small>${marks}/3 marques</small></div>`);
+   cells.push(`<div class="cricketcell ${marks>=3?'active':''} ${winnerClass}"><span class="cricket-mark">${symbol}</span><small>${marks}/3 marques</small></div>`);
   });
   return cells.join('');
  });
