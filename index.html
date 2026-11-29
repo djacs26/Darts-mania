@@ -1404,7 +1404,8 @@ function recoverCricketVictory(){
  return true;
 }
 function renderCricket(){
- if(recoverCricketVictory())return;
+ // Le rendu ne doit jamais terminer une partie : la victoire est validée
+ // uniquement après l'enregistrement du lancer dans finishCricketVisit().
  if(!match.pendingCricket||match.pendingCricket.length===0){match.cricketMultiplier=1;}
  document.querySelectorAll('[data-cmult]').forEach(b=>b.classList.toggle('active',Number(b.dataset.cmult)===(match.cricketMultiplier||1) && (match.cricketMultiplier||1)>1));
  const keys=cricketKeys();
