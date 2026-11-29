@@ -1183,7 +1183,6 @@ function renderCricket(){
  $('cricketPlayerTabs').style.display='none';
  const board=$('cricketBoard');
  board.style.gridTemplateColumns=`52px repeat(${columns.length},minmax(64px,1fr))`;
- board.style.minWidth=`${52+columns.length*64}px`;
  board.style.width='100%';
  board.style.overflowX='auto';
  const cells=[`<div class="cricketcell scorehead">CIBLE</div>`];
