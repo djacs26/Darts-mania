@@ -1276,24 +1276,26 @@ if(extra&&match.cricketVariant!=='nopoints'){
  else if(opponents.some(x=>(x.marks[target]||0)<3)){awarded=extra*(target===25?25:target);state.points+=awarded;}
 }
 state.marks[target]=Math.min(3,old+mult);if(team)team.members.forEach(member=>match.cricket[member]=JSON.parse(JSON.stringify(state)));
-match.pendingCricket.push({target,mult,label:(mult===1?'S':mult===2?'D':'T')+(target===25?'Bull':target),before,beforeAll,awarded});match.cricketMultiplier=1;document.querySelectorAll('[data-cmult]').forEach(b=>b.classList.remove('active'));renderMatchCricketSlots();saveActiveMatch();if(match.pendingCricket.length===3){finishCricketVisit();return;}renderCricket();}
+match.pendingCricket.push({target,mult,label:(mult===1?'S':mult===2?'D':'T')+(target===25?'Bull':target),before,beforeAll,awarded});match.cricketMultiplier=1;document.querySelectorAll('[data-cmult]').forEach(b=>b.classList.remove('active'));renderMatchCricketSlots();saveActiveMatch();finishCricketVisit();if(match.finished||match.pendingCricket.length===0)return;renderCricket();}
 function cricketMiss(){if(!match||match.game!=='Cricket'||match.finished)return;match.pendingCricket=match.pendingCricket||[];const beforeAll=cricketSnapshot();if(!match.pendingCricketBefore){const {state}=cricketPlayerState();match.pendingCricketBefore=JSON.parse(JSON.stringify(state));}match.pendingCricket.push({target:null,mult:0,label:'Raté',before:JSON.parse(JSON.stringify(cricketPlayerState().state)),beforeAll,awarded:0});match.cricketMultiplier=1;document.querySelectorAll('[data-cmult]').forEach(b=>b.classList.remove('active'));renderMatchCricketSlots();if(match.pendingCricket.length===3)finishCricketVisit();saveActiveMatch();}
 function renderMatchCricketSlots(){const a=match?.pendingCricket||[];const labels=[0,1,2].map(i=>`<div class="cricket-dart">Flèche ${i+1}<br>${a[i]?esc(a[i].label):'—'}</div>`);$('cricketDartSlots').innerHTML=labels.join('');}
 function finishCricketVisit(){
- if(!match||match.game!=='Cricket'||match.finished||(match.pendingCricket||[]).length!==3)return;
+ const darts=match?.pendingCricket||[];
+ if(!match||match.game!=='Cricket'||match.finished||!darts.length)return;
  const player=match.active,{team,teamIndex}=cricketPlayerState();
- const darts=match.pendingCricket.slice();
- const total=darts.reduce((n,d)=>n+(d.awarded||0),0);
- const desc=darts.map(d=>d.label).join(' · ');
- const before=match.pendingCricketBefore;
- match.visits.push({player,total,cricket:desc,beforeCricket:before,beforeCricketAll:darts[0]?.beforeAll||null,teamIndex,cricketDarts:darts.map(d=>({...d})),time:Date.now()});
- match.pendingCricket=[];match.pendingCricketBefore=null;match.pendingCricketTarget=null;match.cricketMultiplier=1;
  const states=team?match.teamCricket:match.cricket;
  const allClosed=state=>cricketKeys().every(k=>(state.marks[k]||0)>=3);
  let winner=-1,winnerName='';
  if(match.cricketVariant==='nopoints')winner=states.findIndex(allClosed);
  else if(match.cricketVariant==='cutthroat')winner=states.findIndex(x=>allClosed(x)&&x.points<=Math.min(...states.map(y=>y.points)));
  else winner=states.findIndex(x=>allClosed(x)&&x.points>=Math.max(...states.map(y=>y.points)));
+ // Une partie se termine dès qu'un joueur ferme toutes les cibles et respecte la règle de points.
+ if(winner<0&&darts.length<3)return;
+ const total=darts.reduce((n,d)=>n+(d.awarded||0),0);
+ const desc=darts.map(d=>d.label).join(' · ');
+ const before=match.pendingCricketBefore;
+ match.visits.push({player,total,cricket:desc,beforeCricket:before,beforeCricketAll:darts[0]?.beforeAll||null,teamIndex,cricketDarts:darts.map(d=>({...d})),time:Date.now()});
+ match.pendingCricket=[];match.pendingCricketBefore=null;match.pendingCricketTarget=null;match.cricketMultiplier=1;
  if(winner>=0){
   match.finished=true;winnerName=team?match.teams[winner].name:match.names[winner];
   match.lastAnnouncement='🏆 '+winnerName+' a gagné le match.';
