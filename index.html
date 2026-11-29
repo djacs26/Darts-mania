@@ -1270,21 +1270,15 @@ function renderPartyTargetWheel(){
  });
 }
 function makePartyNumberChallenge(n){
- const modifier=Math.random()<0.22?[
-  {id:'weak-hand',label:'Défi mystère : lance avec ta main faible',test:d=>d.every(x=>x.hand==='weak')},
-  {id:'two-darts',label:'Défi mystère : tu n’as que tes deux premières fléchettes',test:d=>d.slice(0,2).every(x=>x.thrown)&&!d[2].thrown},
-  {id:'no-triple',label:'Défi mystère : pas le droit au triple',test:d=>d.every(x=>x.kind!=='triple')}
- ][Math.floor(Math.random()*3)]:null;
  let task;
- if(n===50)task={label:'Touche le bullseye (50) au moins une fois',test:d=>d.some(x=>x.kind==='doubleBull')};
+ if(n===50)task={label:'Touche le bull (50) au moins une fois',test:d=>d.some(x=>x.kind==='doubleBull')};
  else if(n===25)task={label:'Touche le bull extérieur (25) au moins une fois',test:d=>d.some(x=>x.kind==='singleBull')};
- else if(n===20)task={label:'Touche le triple 20 ET le simple 20 dans la même volée',test:d=>d.some(x=>x.kind==='triple'&&partyBaseNumber(x)===20)&&d.some(x=>x.kind==='single'&&partyBaseNumber(x)===20)};
- else if(n===19)task={label:'Touche deux fois le secteur 19',test:d=>d.filter(x=>partyBaseNumber(x)===19).length>=2};
- else if(n===18)task={label:'Marque au moins 36 points avec au moins une fléchette dans le 18',test:(d,t)=>t>=36&&d.some(x=>partyBaseNumber(x)===18)};
- else if([17,16,12,10,8].includes(n))task={label:'Touche le double '+n+' au moins une fois',test:d=>d.some(x=>x.kind==='double'&&partyBaseNumber(x)===n)};
- else if(n===14)task={label:'Marque au moins 28 points avec au moins une touche dans le 14',test:(d,t)=>t>=28&&d.some(x=>partyBaseNumber(x)===14)};
- else task={label:'Touche le secteur '+n+' au moins deux fois',test:d=>d.filter(x=>partyBaseNumber(x)===n).length>=2};
- return {id:'target-'+n,number:n,label:'Défi : '+task.label+(modifier?' — '+modifier.label:''),success:'Défi réussi ! Bien joué.',fail:'Défi raté !',task,modifier};
+ else if(n===20)task={label:'Touche le secteur 20 au moins une fois',test:d=>d.some(x=>partyBaseNumber(x)===20)};
+ else if(n===19)task={label:'Touche le secteur 19 au moins une fois',test:d=>d.some(x=>partyBaseNumber(x)===19)};
+ else if(n===18)task={label:'Touche le secteur 18 au moins une fois',test:d=>d.some(x=>partyBaseNumber(x)===18)};
+ else if([17,16,12,10,8].includes(n))task={label:'Touche le secteur '+n+' au moins une fois',test:d=>d.some(x=>partyBaseNumber(x)===n)};
+ else task={label:'Touche le secteur '+n+' au moins une fois',test:d=>d.some(x=>partyBaseNumber(x)===n)};
+ return {id:'target-'+n,number:n,label:'Défi : '+task.label,success:'Défi réussi ! Bien joué.',fail:'Défi raté ! On retente au prochain tour.',task,modifier:null};
 }
 function clearPartySession(){
  try{localStorage.removeItem('dartsManiaPartySessionV1');}catch(error){console.warn('Suppression de la sauvegarde Mode Soirée impossible :',error);}
@@ -1359,7 +1353,7 @@ function spinChallenge(silentAnnouncement=false){
  setTimeout(()=>{
   partyWheelSpinning=false;if(wheel)wheel.classList.remove('spinning');if(spinButton)spinButton.disabled=false;
   $('challenge').textContent=activePartyChallenge.label+' — même défi pour tous les joueurs';
-  if(!silentAnnouncement)speakPartyAnnouncement('Tac ! Et hop ! '+activePartyChallenge.label+' '+firstParticipant+', à toi de jouer !');
+  if(!silentAnnouncement)speakPartyAnnouncement(activePartyChallenge.label);
   savePartySession();
  },4300);
 }
