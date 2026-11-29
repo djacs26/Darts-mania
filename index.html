@@ -1273,15 +1273,57 @@ function cricketPlayerState(){const team=match.teamMode?match.teams.find(t=>t.me
 function setCricketMultiplier(n){if(!match||match.game!=='Cricket')return;match.cricketMultiplier=n;document.querySelectorAll('[data-cmult]').forEach(b=>b.classList.toggle('active',Number(b.dataset.cmult)===n && n>1));}
 function cricketSnapshot(){return {cricket:JSON.parse(JSON.stringify(match.cricket||[])),teamCricket:JSON.parse(JSON.stringify(match.teamCricket||[]))};}
 function restoreCricketSnapshot(s){if(!s)return;match.cricket=JSON.parse(JSON.stringify(s.cricket||[]));match.teamCricket=JSON.parse(JSON.stringify(s.teamCricket||[]));}
-function cricketHit(target,mult){if(!match||match.game!=='Cricket'||match.finished)return;match.pendingCricket=match.pendingCricket||[];if((match.pendingCricket||[]).length>=3)return;const keys=cricketKeys();if(!keys.includes(target))return;if(target===25&&mult>2)return toast('Bull : simple extérieur ou double intérieur uniquement.'); if(match.cricketVariant==='mark up'){const p=cricketPlayerState().state;const next=keys.find(k=>(p.marks[k]||0)<3);if(next!==target)return toast('Mark Up : vise le '+(next===25?'Bull':next)+'.');}
-if(!match.pendingCricketBefore){const {state}=cricketPlayerState();match.pendingCricketBefore=JSON.parse(JSON.stringify(state));}
-const beforeAll=cricketSnapshot();const {team,teamIndex,state}=cricketPlayerState();const before=JSON.parse(JSON.stringify(state));const old=state.marks[target]||0;let extra=Math.max(0,old+mult-3);const opponents=team?match.teamCricket.filter((x,i)=>i!==teamIndex):match.cricket.filter((x,i)=>i!==match.active);let awarded=0;
-if(extra&&match.cricketVariant!=='nopoints'){
- if(match.cricketVariant==='cutthroat'){const eligible=opponents.filter(x=>(x.marks[target]||0)<3);if(eligible.length){const share=extra*(target===25?25:target);eligible.forEach(x=>x.points+=share);awarded=share*eligible.length;}}
- else if(opponents.some(x=>(x.marks[target]||0)<3)){awarded=extra*(target===25?25:target);state.points+=awarded;}
+function cricketHit(target,mult){
+ if(!match||match.game!=='Cricket'||match.finished)return;
+ match.pendingCricket=match.pendingCricket||[];
+ if(match.pendingCricket.length>=3)return;
+ target=Number(target);mult=Number(mult)||1;
+ const keys=cricketKeys();
+ if(!keys.includes(target))return;
+ if(target===25&&mult>2)return toast('Bull : simple extérieur ou double intérieur uniquement.');
+ const activePlayer=Number(match.active);
+ const team=match.teamMode?match.teams.find(t=>t.members.includes(activePlayer)):null;
+ const teamIndex=team?match.teams.indexOf(team):-1;
+ const state=team?match.teamCricket[teamIndex]:match.cricket[activePlayer];
+ if(!state||!state.marks)return;
+ if(match.cricketVariant==='mark up'){
+  const next=keys.find(k=>Number(state.marks[k]||0)<3);
+  if(next!==target)return toast('Mark Up : vise le '+(next===25?'Bull':next)+'.');
+ }
+ if(!match.pendingCricketBefore)match.pendingCricketBefore=JSON.parse(JSON.stringify(state));
+ const beforeAll=cricketSnapshot();
+ const before=JSON.parse(JSON.stringify(state));
+ const oldMarks=Number(state.marks[target]||0);
+ const resultingMarks=oldMarks+mult;
+ const extraMarks=Math.max(0,resultingMarks-3);
+ const opponents=team?match.teamCricket.filter((x,i)=>i!==teamIndex):match.cricket.filter((x,i)=>i!==activePlayer);
+ let awarded=0;
+ if(extraMarks>0&&match.cricketVariant!=='nopoints'){
+  if(match.cricketVariant==='cutthroat'){
+   const eligible=opponents.filter(x=>Number(x.marks?.[target]||0)<3);
+   if(eligible.length){
+    const pointsPerOpponent=extraMarks*(target===25?25:target);
+    eligible.forEach(x=>x.points=Number(x.points||0)+pointsPerOpponent);
+    awarded=pointsPerOpponent*eligible.length;
+   }
+  }else if(opponents.some(x=>Number(x.marks?.[target]||0)<3)){
+   awarded=extraMarks*(target===25?25:target);
+   state.points=Number(state.points||0)+awarded;
+  }
+ }
+ state.marks[target]=Math.min(3,resultingMarks);
+ if(team)team.members.forEach(member=>match.cricket[member]=JSON.parse(JSON.stringify(state)));
+ match.pendingCricket.push({target,mult,label:(mult===1?'S':mult===2?'D':'T')+(target===25?'Bull':target),before,beforeAll,awarded});
+ match.cricketMultiplier=1;
+ document.querySelectorAll('[data-cmult]').forEach(b=>b.classList.remove('active'));
+ renderMatchCricketSlots();
+ // Actualise immédiatement le tableau et les points après chaque fléchette.
+ renderCricket();
+ saveActiveMatch();
+ // La victoire est contrôlée à la validation de la troisième fléchette.
+ if(match.pendingCricket.length===3)finishCricketVisit();
 }
-state.marks[target]=Math.min(3,old+mult);if(team)team.members.forEach(member=>match.cricket[member]=JSON.parse(JSON.stringify(state)));
-match.pendingCricket.push({target,mult,label:(mult===1?'S':mult===2?'D':'T')+(target===25?'Bull':target),before,beforeAll,awarded});match.cricketMultiplier=1;document.querySelectorAll('[data-cmult]').forEach(b=>b.classList.remove('active'));renderMatchCricketSlots();saveActiveMatch();finishCricketVisit();if(match.finished||match.pendingCricket.length===0)return;renderCricket();}
+
 function cricketMiss(){if(!match||match.game!=='Cricket'||match.finished)return;match.pendingCricket=match.pendingCricket||[];const beforeAll=cricketSnapshot();if(!match.pendingCricketBefore){const {state}=cricketPlayerState();match.pendingCricketBefore=JSON.parse(JSON.stringify(state));}match.pendingCricket.push({target:null,mult:0,label:'Raté',before:JSON.parse(JSON.stringify(cricketPlayerState().state)),beforeAll,awarded:0});match.cricketMultiplier=1;document.querySelectorAll('[data-cmult]').forEach(b=>b.classList.remove('active'));renderMatchCricketSlots();if(match.pendingCricket.length===3)finishCricketVisit();saveActiveMatch();}
 function renderMatchCricketSlots(){const a=match?.pendingCricket||[];const labels=[0,1,2].map(i=>`<div class="cricket-dart">Flèche ${i+1}<br>${a[i]?esc(a[i].label):'—'}</div>`);$('cricketDartSlots').innerHTML=labels.join('');}
 function finishCricketVisit(){
