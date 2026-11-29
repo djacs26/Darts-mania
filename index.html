@@ -1409,7 +1409,7 @@ function recoverCricketVictory(){
   data.matches.push({matchId:match.id,game:'Cricket',variant:match.cricketVariant,names:match.names.slice(),teamMode:!!match.teamMode,teams:match.teams?JSON.parse(JSON.stringify(match.teams)):[],winner,visits:(match.visits||[]).slice(),date:new Date().toISOString()});
  }
  persist();saveActiveMatch();showWinner(winner);
- toast('🏆 '+winner+' a gagné le Cricket !');speak(winner+' a gagné le match.','');
+ toast('🏆 '+winner+' a gagné le Cricket !');
  return true;
 }
 function renderCricket(){
